@@ -4,10 +4,11 @@ Merge a LoRA adapter into its Qwen3-VL base and convert it to the Q4_K_M GGUF th
     python scripts/build_gguf.py 4b
     python scripts/build_gguf.py 8b
     python scripts/build_gguf.py 4b --base   # no adapter: plain Instruct model
+    python scripts/build_gguf.py 4b --adapter path/to/final_adapter   # a newly trained adapter
 
-Writes models/gguf/legal-qwen3-vl-{4b,8b}.Q4_K_M.gguf (or qwen3-vl-{4b,8b}-instruct.Q4_K_M.gguf with --base),
+Writes Models/gguf/legal-qwen3-vl-{4b,8b}.Q4_K_M.gguf (or qwen3-vl-{4b,8b}-instruct.Q4_K_M.gguf with --base),
 the files src/llm.py serves. Only needed after retraining an adapter: setup.sh downloads the finished GGUFs.
-Needs the base model and adapter in models/, and tools/llama.cpp (converter + llama-quantize).
+Needs the base model and adapter in Models/, and tools/llama.cpp (converter + llama-quantize).
 Merging runs on CPU in bf16. The GGUF is text-only (the legal chat never sends images).
 """
 import os
@@ -21,15 +22,17 @@ from peft import PeftModel
 from transformers import AutoModelForImageTextToText
 
 ROOT = Path(__file__).resolve().parent.parent
-MODELS = ROOT / "models"
+MODELS = ROOT / "Models"  # capital M: the folder setup.sh creates (Linux paths are case-sensitive)
 LLAMA = ROOT / "tools" / "llama.cpp"
 QUANTIZE = LLAMA / ("llama-quantize.exe" if os.name == "nt" else "llama-quantize")
 SIZES = {"4b": "Qwen3-VL-4B-Instruct", "8b": "Qwen3-VL-8B-Instruct"}
 
 
-def main(size: str, base_only: bool):
+def main(size: str, base_only: bool, adapter: str | None = None):
     base_dir = MODELS / SIZES[size]
-    adapter_dir = MODELS / f"legal-lora-vl-{size}-adapter"
+    adapter_dir = Path(adapter) if adapter else MODELS / f"legal-lora-vl-{size}-adapter"
+    if not base_only and not (adapter_dir / "adapter_config.json").exists():
+        sys.exit(f"No LoRA adapter found at {adapter_dir} (adapter_config.json missing)")
     merged_dir = MODELS / f"_merged-vl-{size}"
     name = f"qwen3-vl-{size}-instruct" if base_only else f"legal-qwen3-vl-{size}"
     out = MODELS / "gguf" / f"{name}.Q4_K_M.gguf"
@@ -54,7 +57,12 @@ def main(size: str, base_only: bool):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--base"]
-    if len(args) != 1 or args[0] not in SIZES:
-        sys.exit(__doc__)
-    main(args[0], "--base" in sys.argv)
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("size", choices=sorted(SIZES))
+    ap.add_argument("--base", action="store_true", help="convert the plain Instruct model (no adapter)")
+    ap.add_argument("--adapter", default=None, help="adapter folder (default: Models/legal-lora-vl-<size>-adapter)")
+    a = ap.parse_args()
+    if a.base and a.adapter:
+        sys.exit("--base and --adapter are mutually exclusive")
+    main(a.size, a.base, a.adapter)

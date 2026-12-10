@@ -42,8 +42,9 @@ echo "Python environment:"
 python3 -c "import torch; print('PyTorch:', torch.__version__, '| CUDA available:', torch.cuda.is_available())"
 echo "=================================================================="
 
-# Run 100-sample unified benchmark
-python3 evaluate_cluster.py --num-samples 100 --quant auto "$@"
+# Run 100-sample unified benchmark on the held-out test set (override: TEST_DATA=... sbatch eval_job.sh)
+TEST_DATA="${TEST_DATA:-data/v2/test.jsonl}"
+python3 evaluate_cluster.py --num-samples 100 --quant none --test-data "$TEST_DATA" "$@"
 
 echo "=================================================================="
 echo "Benchmark completed successfully at $(date)"

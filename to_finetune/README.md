@@ -60,6 +60,13 @@ Real run:
 cd ~/to_finetune && mkdir -p logs
 sbatch job.sh
 ```
+To train on the cleaned v2 dataset (built locally by `python to_finetune/build_dataset_v2.py`, then copy
+`data/v2/train.jsonl` and `data/v2/val.jsonl` to the cluster; `test.jsonl` is only for the final benchmark):
+```bash
+sbatch --export=ALL,TRAIN_FILE=data/v2/train.jsonl,VAL_FILE=data/v2/val.jsonl,EPOCHS=1,RUN_NAME=legal-lora-vl-4b-v2 job.sh
+```
+`RUN_NAME` must be new: it picks the checkpoint folder, and a run resumes from whatever checkpoint is already there.
+
 Change the wall-time by editing `#SBATCH --time=` (must be <= your QOS limit; `course` = 4 h). Everything else adapts.
 
 ## 5. Monitor
@@ -76,8 +83,9 @@ epoch, % done, train/eval loss, eval history, best + last checkpoint, ETA, total
   `/scratch/$USER/legal_lora/legal-lora-8b/`; the small LoRA adapter + `progress.json` are mirrored to
   `~/legal_lora_out/legal-lora-8b/` after every checkpoint (home is backed up).
 * ~12 min before the wall-time (and on Slurm's 10-min warning / `scancel`) training saves a checkpoint and stops.
-* `job.sh` then submits itself again (up to `MAX_CHAIN=6`) and the next job resumes exactly where it stopped.
-  When `status` is `completed` the chain stops. To continue manually: `sbatch job.sh`.
+* After a wall-time stop, `job.sh` submits itself again (up to `MAX_CHAIN=6`) and the next job resumes exactly where
+  it stopped. After `scancel` or pre-emption it does **not** resubmit, so `scancel` really stops the chain.
+  When `status` is `completed` the chain stops. To continue manually: `sbatch job.sh` (same `--export` values).
 * Credits: a 48 GB slice costs 1.0 credit/hour (monthly: paid 250 h, faculty 150 h, rfphd 75 h, course 30 h).
   The run is roughly 4-8 GPU-hours; check `ETA` in `status.py` after the first few hundred steps and lower
   `EPOCHS` if needed: `sbatch --export=ALL,EPOCHS=1 job.sh`.
@@ -90,5 +98,7 @@ python to_finetune/merge_adapter.py --model Models/Qwen3-8B --adapter legal_lora
 Then add `"Qwen3-8B-legal": MODELS_DIR / "Qwen3-8B-legal"` to `AVAILABLE_MODELS` in `src/llm.py`.
 
 ## Tuning knobs (`sbatch --export=ALL,NAME=value job.sh`)
-`MODEL RUN_NAME EPOCHS LR BATCH ACCUM MAXLEN CKPT_EVERY LORA_R MARGIN_MIN MAX_CHAIN`.
+`MODEL RUN_NAME EPOCHS LR BATCH ACCUM MAXLEN CKPT_EVERY LORA_R MARGIN_MIN MAX_CHAIN TRAIN_FILE VAL_FILE EVAL_SAMPLES`.
+`EVAL_SAMPLES` is a seeded random subset of `VAL_FILE` used for eval loss / early stopping. The adapter's
+`train_config.json` records the sha256 of the train and val files it was trained on.
 If you hit `CUDA out of memory`: `BATCH=4 ACCUM=4` (same effective batch).

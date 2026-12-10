@@ -29,6 +29,9 @@ LR="${LR:-1e-4}"
 BATCH="${BATCH:-2}"                                   # micro-batch 2 for 8B on 48GB MIG slice
 ACCUM="${ACCUM:-8}"                                   # effective batch = BATCH * ACCUM = 16
 MAXLEN="${MAXLEN:-4096}"
+TRAIN_FILE="${TRAIN_FILE:-data/train.jsonl}"                # e.g. TRAIN_FILE=data/v2/train.jsonl
+VAL_FILE="${VAL_FILE:-data/val.jsonl}"                      # early stopping only; never the test set
+EVAL_SAMPLES="${EVAL_SAMPLES:-400}"                          # random val subset used for eval loss
 CKPT_EVERY="${CKPT_EVERY:-200}"                       # optimizer steps between checkpoint + eval
 LORA_R="${LORA_R:-32}"
 MARGIN_MIN="${MARGIN_MIN:-15}"                        # stop this many minutes before wall-time
@@ -91,7 +94,7 @@ echo "wall-time ${WALL_MIN} min -> training budget ${BUDGET_MIN} min"
 # ------------------------------ train (in background so we can forward Slurm's USR1/TERM) ------------
 python3 train.py \
   --model "$MODEL" \
-  --train data/train.jsonl --val data/val.jsonl \
+  --train "$TRAIN_FILE" --val "$VAL_FILE" --eval-samples "$EVAL_SAMPLES" \
   --out "$OUT" --sync-dir "$SYNC" \
   --epochs "$EPOCHS" --lr "$LR" --batch-size "$BATCH" --grad-accum "$ACCUM" \
   --max-len "$MAXLEN" --ckpt-every "$CKPT_EVERY" --lora-r "$LORA_R" --lora-alpha $(( LORA_R * 2 )) \
@@ -117,15 +120,17 @@ EOF
 echo "progress.json status: $STATUS"
 cp -f "$OUT/progress.json" "$SYNC/progress.json" 2>/dev/null || true
 
-if [ "$RC" -eq 0 ] && [[ "$STATUS" == paused_* ]]; then
+if [ "$RC" -eq 0 ] && { [ "$STATUS" == "paused_time_budget" ] || [ "$STATUS" == "paused_signal_usr1" ]; }; then
   if [ "$CHAIN_COUNT" -lt "$MAX_CHAIN" ]; then
     NEXT=$(( CHAIN_COUNT + 1 ))
     echo "Not finished -> submitting continuation job (chain #$NEXT of $MAX_CHAIN)"
-    sbatch --export=ALL,CHAIN_COUNT="$NEXT",RUN_NAME="$RUN_NAME",MODEL="$MODEL",EPOCHS="$EPOCHS",LR="$LR",BATCH="$BATCH",ACCUM="$ACCUM",MAXLEN="$MAXLEN",CKPT_EVERY="$CKPT_EVERY",LORA_R="$LORA_R" \
+    sbatch --export=ALL,CHAIN_COUNT="$NEXT",RUN_NAME="$RUN_NAME",MODEL="$MODEL",EPOCHS="$EPOCHS",LR="$LR",BATCH="$BATCH",ACCUM="$ACCUM",MAXLEN="$MAXLEN",CKPT_EVERY="$CKPT_EVERY",LORA_R="$LORA_R",TRAIN_FILE="$TRAIN_FILE",VAL_FILE="$VAL_FILE",EVAL_SAMPLES="$EVAL_SAMPLES" \
            "$SUBMIT_DIR/job_8b.sh"
   else
     echo "Reached MAX_CHAIN=$MAX_CHAIN. Run 'sbatch job_8b.sh' again to continue (it resumes automatically)."
   fi
+elif [[ "$STATUS" == paused_* ]]; then
+  echo "Stopped by $STATUS (scancel or pre-emption): not resubmitting. Run 'sbatch job_8b.sh' to continue from the checkpoint."
 elif [ "$STATUS" == "completed" ]; then
   echo "TRAINING COMPLETE. Final adapter: $SYNC/final_adapter"
 else
