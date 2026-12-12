@@ -9,7 +9,6 @@
 # =====================================================================================================
 #SBATCH --job-name=legal-8b
 #SBATCH --partition=rtx
-#SBATCH --qos=general
 #SBATCH --gres=gpu:2g.48gb:1
 #SBATCH --cpus-per-task=12
 #SBATCH --mem=64G

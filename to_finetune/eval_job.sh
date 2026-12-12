@@ -11,7 +11,6 @@
 # =====================================================================================================
 #SBATCH --job-name=legal-eval
 #SBATCH --partition=rtx
-#SBATCH --qos=general
 #SBATCH --gres=gpu:2g.48gb:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G

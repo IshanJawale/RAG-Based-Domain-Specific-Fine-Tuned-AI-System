@@ -50,7 +50,7 @@ scp -r "D:\Drive E\Ishan\Plaksha\IDEA for hackathon\RAG\Models\Qwen3-8B" USER@10
 ## 4. Quick test (optional, ~10 min), then the real run
 ```bash
 mkdir -p logs
-srun -p rtx --qos=general --gres=gpu:2g.48gb:1 --cpus-per-task=12 --mem=64G --time=00:30:00 --pty bash
+srun -p rtx --gres=gpu:2g.48gb:1 --cpus-per-task=12 --mem=64G --time=00:30:00 --pty bash
 module load python; source ~/envs/legal-ft/bin/activate
 python3 train.py --model /scratch/$USER/models/Qwen3-8B --out /scratch/$USER/test_run --limit 400 --max-steps 20 --ckpt-every 10
 exit
