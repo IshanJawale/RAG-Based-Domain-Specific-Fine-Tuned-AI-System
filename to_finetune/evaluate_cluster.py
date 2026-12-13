@@ -423,6 +423,8 @@ def evaluate_local_model(
     quant_mode: str = "auto",
     decoding: str = "greedy",
     seed: int = 42,
+    gen_batch_size: int = 1,
+    predictions_path: Path | None = None,
 ) -> dict:
     import torch
     from transformers import AutoConfig
@@ -537,11 +539,14 @@ def evaluate_local_model(
     n_cap_hit = 0
     sample_records = []
 
-    for idx, s in enumerate(tqdm(samples, desc=f"Eval {label}")):
+    prompts, golds = [], []
+    for idx, s in enumerate(tqdm(samples, desc=f"Loss {label}")):
         user_prompt = s["messages"][0]["content"]
         gold_answer = s["messages"][1]["content"].strip()
         prompt_text = chat_prompt_text(tok, user_prompt)
         p_ids = tok(prompt_text, add_special_tokens=False)["input_ids"]
+        prompts.append(prompt_text)
+        golds.append(gold_answer)
 
         # 1. Teacher-forced loss on the gold answer, built exactly like training examples.
         if not loss_enabled:
@@ -567,10 +572,16 @@ def evaluate_local_model(
                 if torch.cuda.is_available():
                     torch.cuda.empty_cache()
 
-        # 2. Auto-regressive generation
-        enc = tok(prompt_text, add_special_tokens=False, return_tensors="pt")
-        # No add_mm_ids here: mm_token_type_ids is prompt-length and can mismatch the growing sequence in
-        # generate(); the earlier version that produced the reported numbers generated without it.
+    # 2. Auto-regressive generation, batched. Left padding so every row ends at the same position;
+    # prompts are length-sorted to keep padding small. No add_mm_ids (see earlier note: prompt-length
+    # mm_token_type_ids can mismatch the growing sequence in generate()).
+    n = len(samples)
+    preds, n_new_tok = [""] * n, [0] * n
+    order = sorted(range(n), key=lambda i: len(prompts[i]))
+    tok.padding_side = "left"
+    for b0 in tqdm(range(0, n, gen_batch_size), desc=f"Generate {label} (batch {gen_batch_size})"):
+        idxs = order[b0:b0 + gen_batch_size]
+        enc = tok([prompts[i] for i in idxs], add_special_tokens=False, return_tensors="pt", padding=True)
         inputs = {k: v.to(device) for k, v in enc.items()}
         t0 = time.time()
         with torch.no_grad():
@@ -581,24 +592,37 @@ def evaluate_local_model(
                 **gen_kwargs,
             )
         elapsed = time.time() - t0
+        plen = inputs["input_ids"].shape[1]
+        for row, i in enumerate(idxs):
+            new = gen_out[row][plen:].tolist()
+            end = next((j for j, t in enumerate(new) if t in eos_ids), None)
+            if end is None:
+                kept = new
+                if len(new) >= max_gen_tokens:
+                    n_cap_hit += 1
+            else:
+                kept = new[:end + 1]
+            preds[i] = tok.decode(kept, skip_special_tokens=True).strip()
+            n_new_tok[i] = len(kept)
+            # per-sample amortised time, so tokens_per_sec = aggregate throughput at this batch size
+            gen_times.append(elapsed / len(idxs))
+            gen_tokens.append(len(kept))
 
-        new_toks = gen_out[0][inputs["input_ids"].shape[1]:]
-        pred_text = tok.decode(new_toks, skip_special_tokens=True).strip()
-        n_new = len(new_toks)
-        if n_new >= max_gen_tokens and int(new_toks[-1]) not in eos_ids:
-            n_cap_hit += 1
-        gen_times.append(elapsed)
-        gen_tokens.append(n_new)
-
-        # 3. Metrics
-        scored.append(score_sample(gold_answer, pred_text))
-
-        if idx < 3:
+    # 3. Metrics (original order)
+    for i in range(n):
+        scored.append(score_sample(golds[i], preds[i]))
+        if i < 3:
             sample_records.append({
-                "prompt": user_prompt[:250],
-                "gold": gold_answer[:300],
-                "predicted": pred_text[:300],
+                "prompt": samples[i]["messages"][0]["content"][:250],
+                "gold": golds[i][:300],
+                "predicted": preds[i][:300],
             })
+    if predictions_path is not None:
+        predictions_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(predictions_path, "w", encoding="utf-8") as f:
+            for i in range(n):
+                f.write(json.dumps({"i": i, "source": samples[i].get("source"), "gold": golds[i],
+                                    "pred": preds[i], "new_tokens": n_new_tok[i]}, ensure_ascii=False) + "\n")
 
     if n_loss_failed:
         print(f"[WARN] {label}: loss failed on {n_loss_failed}/{len(samples)} samples", flush=True)
@@ -826,7 +850,8 @@ def select_samples(args) -> tuple[list[dict], dict]:
 # ======================================================================
 # Report helpers
 # ======================================================================
-MATCH_KEYS = ["n_samples", "test_data_sha256", "skip_first", "decoding", "max_gen_tokens", "quant", "seed"]
+MATCH_KEYS = ["n_samples", "test_data_sha256", "skip_first", "decoding", "max_gen_tokens", "quant", "seed",
+              "gen_batch_size"]
 
 def settings_match(old: dict | None, cur: dict) -> bool:
     """Is an old entry's run settings compatible with the current run? (paths may differ per model.)"""
@@ -881,7 +906,7 @@ def main():
     ap.add_argument("--quant", choices=["auto", "4bit", "bf16", "fp16", "none"], default="auto",
                     help="Quantization mode (auto -> bf16 on big GPUs, 4bit below 20GB; 'none' = bf16/fp16, no quantisation)")
     ap.add_argument("--models", nargs="+", default=["all"],
-                    help="Models to evaluate: 'all' or subset of ['4b_base', '4b_1ep', '4b_ft', '4b_4ep', '8b_base', '8b_ft', 'gemini']")
+                    help="Models to evaluate: 'all', 'none' (only --extra-model) or subset of ['4b_base', '4b_1ep', '4b_ft', '4b_4ep', '8b_base', '8b_ft', 'gemini']")
     ap.add_argument("--gemini-model", default="gemini-3.7-flash", help="Gemini model id (default gemini-3.7-flash)")
     ap.add_argument("--base-model-4b", default=None, help="Explicit path to Qwen3-VL-4B base model")
     ap.add_argument("--base-model-8b", default=None, help="Explicit path to Qwen3-VL-8B base model")
@@ -889,6 +914,10 @@ def main():
     ap.add_argument("--adapter-4b-2ep", default=None, help="Explicit path to 4B 2-epoch adapter")
     ap.add_argument("--adapter-4b-4ep", default=None, help="Explicit path to 4B 4-epoch adapter")
     ap.add_argument("--adapter-8b-2ep", default=None, help="Explicit path to 8B 2-epoch adapter")
+    ap.add_argument("--gen-batch-size", type=int, default=1,
+                    help="Prompts generated together (left-padded). 1 = old behaviour; 8 is ~5x faster on one GPU.")
+    ap.add_argument("--extra-model", action="append", default=[], metavar="LABEL=SIZE:ADAPTER",
+                    help="Evaluate any adapter, e.g. 'Qwen3-VL-4B v2 (1ep, lr 1e-4, r32)=4B:/path/final_adapter'. Repeatable.")
     ap.add_argument("--out-dir", default=str(THIS_DIR / "evaluation_report"),
                     help="Output report directory (default: to_finetune/evaluation_report)")
     ap.add_argument("--dry-run", action="store_true",
@@ -912,13 +941,14 @@ def main():
         "decoding": args.decoding,
         "max_gen_tokens": args.max_gen_tokens,
         "seed": args.seed if args.decoding == "sample" else None,
+        "gen_batch_size": args.gen_batch_size,
     }
     if args.decoding == "sample":
         common_settings["sampling"] = {"temperature": 0.2, "top_p": 0.9, "repetition_penalty": 1.1}
     cur_cmp = dict(common_settings, quant=args.quant)
 
     # 2. Resolve models & adapters
-    eval_all = "all" in args.models
+    eval_all = "all" in args.models and "none" not in args.models
     p_base = {"4B": resolve_base_model_path("4B", args.base_model_4b),
               "8B": resolve_base_model_path("8B", args.base_model_8b)}
     p_ad = {
@@ -928,6 +958,19 @@ def main():
         "8b_ft": resolve_adapter_path("8b", args.adapter_8b_2ep),
     }
     declared = {k: check_adapter_base(k, v, "4B" if k.startswith("4b") else "8B") for k, v in p_ad.items() if v}
+    extras = []
+    for n_ex, spec in enumerate(args.extra_model):
+        if "=" not in spec or ":" not in spec.split("=", 1)[1]:
+            sys.exit(f"Error: --extra-model must be LABEL=SIZE:ADAPTER_PATH, got {spec!r}")
+        ex_label, rest = spec.split("=", 1)
+        ex_size, ex_path = rest.split(":", 1)
+        ex_size = ex_size.strip().upper()
+        if ex_size not in ("4B", "8B"):
+            sys.exit(f"Error: --extra-model size must be 4B or 8B, got {ex_size!r}")
+        ex_key = f"extra{n_ex}"
+        ex_ad = resolve_adapter_path(ex_key, ex_path.strip())
+        declared[ex_key] = check_adapter_base(ex_key, ex_ad, ex_size)
+        extras.append((ex_key, ex_label.strip(), ex_size, ex_ad))
 
     print("=" * 80)
     print("RESOLVED MODEL ASSETS DIAGNOSTIC:")
@@ -952,6 +995,10 @@ def main():
                 continue
             sys.exit(f"Error: {msg}. Pass an explicit path.")
         to_run.append((key, label, base, ad, ad_key))
+    for ex_key, ex_label, ex_size, ex_ad in extras:
+        if not p_base[ex_size]:
+            sys.exit(f"Error: {ex_label}: base {ex_size} model not found. Pass --base-model-{ex_size.lower()}.")
+        to_run.append((ex_key, ex_label, p_base[ex_size], ex_ad, ex_key))
     run_gemini = "gemini" in args.models and not eval_all  # excluded from 'all': air-gapped cluster nodes
 
     print("RUN SETTINGS:")
@@ -977,7 +1024,10 @@ def main():
         return r
 
     for key, label, base, ad, ad_key in to_run:
-        r = evaluate_local_model(label, base, ad, samples, args.max_gen_tokens, args.quant, args.decoding, args.seed)
+        slug = re.sub(r"[^A-Za-z0-9]+", "_", label).strip("_")
+        r = evaluate_local_model(label, base, ad, samples, args.max_gen_tokens, args.quant, args.decoding, args.seed,
+                                 gen_batch_size=args.gen_batch_size,
+                                 predictions_path=out_path / "predictions" / f"{slug}.jsonl")
         results.append(stamp(r, base, ad, args.quant, ad_key))
 
     if run_gemini:

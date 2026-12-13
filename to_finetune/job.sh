@@ -19,12 +19,13 @@
 #SBATCH --gres=gpu:2g.48gb:1
 #SBATCH --cpus-per-task=12
 #SBATCH --mem=64G
-#SBATCH --time=12:00:00
+#SBATCH --time=08:00:00
 #SBATCH --signal=B:USR1@600
 #SBATCH --requeue
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --error=logs/%x-%j.err
-# NOTE: --time must be <= your QOS limit (course = 4 h, rfphd = 5 d, faculty = 3 d, paid = 7 d). The script reads
+# NOTE: --time must be <= your QOS limit (course = 36 h) AND your association GrpWall (30 h on msai-ai-dl: long limits
+#       sit pending as AssocGrpWallLimit). 8 h + self-chaining is safe. The script reads
 #       the real limit from Slurm, so just change the line above - nothing else needs to match.
 
 set -uo pipefail
@@ -103,7 +104,10 @@ python3 train.py \
   --time-budget-min "$BUDGET_MIN" &
 PY=$!
 trap 'echo "[job] USR1 from Slurm (wall-time almost up) -> asking trainer to checkpoint"; kill -USR1 $PY 2>/dev/null' USR1
-trap 'echo "[job] TERM -> asking trainer to checkpoint"; kill -USR1 $PY 2>/dev/null' TERM
+GOT_TERM=0
+# TERM = scancel or pre-emption. Pre-empted jobs are requeued by Slurm itself (PreemptMode=REQUEUE + --requeue),
+# so this script must NOT also resubmit, or two copies would train into the same folder.
+trap 'GOT_TERM=1; echo "[job] TERM (scancel or pre-emption) -> asking trainer to checkpoint"; kill -USR1 $PY 2>/dev/null' TERM
 
 RC=0
 wait "$PY"; RC=$?
@@ -122,11 +126,14 @@ EOF
 echo "progress.json status: $STATUS"
 cp -f "$OUT/progress.json" "$SYNC/progress.json" 2>/dev/null || true
 
-if [ "$RC" -eq 0 ] && { [ "$STATUS" == "paused_time_budget" ] || [ "$STATUS" == "paused_signal_usr1" ]; }; then
+if [ "$GOT_TERM" -eq 1 ]; then
+  echo "Stopped by TERM: not resubmitting. If this was pre-emption, Slurm requeues this job and it resumes from the checkpoint;"
+  echo "if it was scancel, run 'sbatch job.sh' to continue."
+elif [ "$RC" -eq 0 ] && { [ "$STATUS" == "paused_time_budget" ] || [ "$STATUS" == "paused_signal_usr1" ]; }; then
   if [ "$CHAIN_COUNT" -lt "$MAX_CHAIN" ]; then
     NEXT=$(( CHAIN_COUNT + 1 ))
     echo "Not finished -> submitting continuation job (chain #$NEXT of $MAX_CHAIN)"
-    sbatch --export=ALL,CHAIN_COUNT="$NEXT",RUN_NAME="$RUN_NAME",MODEL="$MODEL",EPOCHS="$EPOCHS",LR="$LR",BATCH="$BATCH",ACCUM="$ACCUM",MAXLEN="$MAXLEN",CKPT_EVERY="$CKPT_EVERY",LORA_R="$LORA_R",TRAIN_FILE="$TRAIN_FILE",VAL_FILE="$VAL_FILE",EVAL_SAMPLES="$EVAL_SAMPLES" \
+    sbatch --export=ALL,CHAIN_COUNT="$NEXT",MARGIN_MIN="$MARGIN_MIN",RUN_NAME="$RUN_NAME",MODEL="$MODEL",EPOCHS="$EPOCHS",LR="$LR",BATCH="$BATCH",ACCUM="$ACCUM",MAXLEN="$MAXLEN",CKPT_EVERY="$CKPT_EVERY",LORA_R="$LORA_R",TRAIN_FILE="$TRAIN_FILE",VAL_FILE="$VAL_FILE",EVAL_SAMPLES="$EVAL_SAMPLES" \
            "$SUBMIT_DIR/job.sh"
   else
     echo "Reached MAX_CHAIN=$MAX_CHAIN. Run 'sbatch job.sh' again to continue (it resumes automatically)."
