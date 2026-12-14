@@ -24,9 +24,12 @@
 #SBATCH --requeue
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --error=logs/%x-%j.err
-# NOTE: --time must be <= your QOS limit (course = 36 h) AND your association GrpWall (30 h on msai-ai-dl: long limits
-#       sit pending as AssocGrpWallLimit). 8 h + self-chaining is safe. The script reads
+# NOTE: --time must be <= your QOS limit (course = 36 h, general = 12 h). On msai-ai-dl there is also a GrpWall of
+#       30 h of job wall time PER MONTH (no decay, resets monthly): a job whose --time exceeds what is left of it sits
+#       pending as AssocGrpWallLimit. Once that is used up, submit with --account=general. The script reads
 #       the real limit from Slurm, so just change the line above - nothing else needs to match.
+# Never overwrite this file in place while a job is running it: bash reads scripts lazily, so a running job then
+# executes a mix of old and new bytes. Upload to job.sh.new and `mv` it over (a rename keeps the old copy readable).
 
 set -uo pipefail
 
@@ -133,7 +136,9 @@ elif [ "$RC" -eq 0 ] && { [ "$STATUS" == "paused_time_budget" ] || [ "$STATUS" =
   if [ "$CHAIN_COUNT" -lt "$MAX_CHAIN" ]; then
     NEXT=$(( CHAIN_COUNT + 1 ))
     echo "Not finished -> submitting continuation job (chain #$NEXT of $MAX_CHAIN)"
-    sbatch --export=ALL,CHAIN_COUNT="$NEXT",MARGIN_MIN="$MARGIN_MIN",RUN_NAME="$RUN_NAME",MODEL="$MODEL",EPOCHS="$EPOCHS",LR="$LR",BATCH="$BATCH",ACCUM="$ACCUM",MAXLEN="$MAXLEN",CKPT_EVERY="$CKPT_EVERY",LORA_R="$LORA_R",TRAIN_FILE="$TRAIN_FILE",VAL_FILE="$VAL_FILE",EVAL_SAMPLES="$EVAL_SAMPLES" \
+    # Stay on the same account: without this the continuation falls back to the default account (msai-ai-dl),
+    # whose 30 h monthly GrpWall can leave it pending for weeks.
+    sbatch ${SLURM_JOB_ACCOUNT:+--account="$SLURM_JOB_ACCOUNT"} --export=ALL,CHAIN_COUNT="$NEXT",MARGIN_MIN="$MARGIN_MIN",RUN_NAME="$RUN_NAME",MODEL="$MODEL",EPOCHS="$EPOCHS",LR="$LR",BATCH="$BATCH",ACCUM="$ACCUM",MAXLEN="$MAXLEN",CKPT_EVERY="$CKPT_EVERY",LORA_R="$LORA_R",TRAIN_FILE="$TRAIN_FILE",VAL_FILE="$VAL_FILE",EVAL_SAMPLES="$EVAL_SAMPLES" \
            "$SUBMIT_DIR/job.sh"
   else
     echo "Reached MAX_CHAIN=$MAX_CHAIN. Run 'sbatch job.sh' again to continue (it resumes automatically)."
