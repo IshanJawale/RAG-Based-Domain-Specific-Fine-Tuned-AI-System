@@ -1,0 +1,855 @@
+{
+  "settings": {
+    "n_samples": 603,
+    "test_data_path": "data/v2/test.jsonl",
+    "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+    "skip_first": 0,
+    "train_data_path": "data/v2/train.jsonl",
+    "overlap_removed": 0,
+    "decoding": "greedy",
+    "max_gen_tokens": 768,
+    "seed": null,
+    "gen_batch_size": 8
+  },
+  "results": [
+    {
+      "label": "Qwen3-VL-4B (Base)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 33.43,
+      "rouge_2": 15.86,
+      "rouge_l": 21.16,
+      "bleu_1": 27.89,
+      "bleu_2": 18.47,
+      "bleu_4": 10.43,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 69.62,
+      "citation_precision": 52.32,
+      "citation_f1": 56.03,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 1.71,
+      "tokens_per_sec": 121.0,
+      "avg_latency_sec": 5.62,
+      "cap_hit_rate": 52.2,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary\n\nSection 114 of the Bharatiya Nyaya Sanhita, 2023, defines the legal term **\u201churt\u201d**. It establishes that **any person who causes bodily pain, disease, or infirmity to another is said to have caused hurt**. This is a foundational definition used in subsequent sections, particularly Secti"
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "A person accused of **receiving stolen goods** can **use their own statement of refusing to sell them below value** as **evidence in their defense**, but **only under specific legal circumstances** \u2014 typically, **if the statement is offered to show that they did not intend to profit from the goods o"
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "The major must **report the action taken and seek formal approval or justification** \u2014 but crucially, **he must not act again without proper authority**.\n\nHere\u2019s the reasoning:\n\n1. **Legal and Procedural Duty**: In most legal systems (especially in countries with a civil-military hierarchy like Indi"
+        }
+      ],
+      "eval_loss": 1.4108,
+      "perplexity": 4.1,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 13.07,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct",
+        "resolved_adapter_path": null
+      }
+    },
+    {
+      "label": "Qwen3-VL-8B (Base)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 34.58,
+      "rouge_2": 15.6,
+      "rouge_l": 20.91,
+      "bleu_1": 29.63,
+      "bleu_2": 19.28,
+      "bleu_4": 10.13,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 70.12,
+      "citation_precision": 53.79,
+      "citation_f1": 57.33,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 1.68,
+      "tokens_per_sec": 162.3,
+      "avg_latency_sec": 3.96,
+      "cap_hit_rate": 40.3,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary\n\nSection 114 of the Bharatiya Nyaya Sanhita, 2023, does not exist in the retrieved legal evidence. The only reference to \u201cSection 114\u201d in the provided materials pertains to the **Indian Penal Code, 1860**, which defines the liability of an abettor who is present at the time of the offenc"
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "Actually, **a person accused of receiving stolen goods cannot use their own statement of refusing to sell stolen goods \u201cbelow value\u201d as evidence** \u2014 **not because it\u2019s inadmissible, but because it\u2019s irrelevant and legally ineffective** in the context of the crime.\n\nHere\u2019s why:\n\n### 1. **The Crime of"
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "The major must **immediately report the action taken** to the District Magistrate and **request formal authorization or review** of the dispersal order, even though it was done without a magistrate\u2019s order.\n\n### Why?\nUnder most legal systems \u2014 including India\u2019s (which the reference to \u201cDistrict Magi"
+        }
+      ],
+      "eval_loss": 1.3612,
+      "perplexity": 3.9,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 21.15,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-8B-Instruct",
+        "resolved_adapter_path": null
+      }
+    },
+    {
+      "label": "Qwen3-VL-4B old data (1ep)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 41.51,
+      "rouge_2": 21.66,
+      "rouge_l": 27.32,
+      "bleu_1": 41.61,
+      "bleu_2": 29.57,
+      "bleu_4": 18.41,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 60.43,
+      "citation_precision": 67.72,
+      "citation_f1": 60.68,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 0.95,
+      "tokens_per_sec": 88.5,
+      "avg_latency_sec": 5.56,
+      "cap_hit_rate": 15.3,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary\nSection 114 of the Bharatiya Nyaya Sanhita, 2023, deals with the concept of \"hurt\" and its legal implications. It defines hurt as the causing of bodily pain, disease, or infirmity to any person. The section also outlines the punishment for causing grievous hurt, which includes imprisonme"
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "## Introduction\nIn the realm of legal proceedings, the admissibility of a person's own statement of refusing to sell stolen goods below value as evidence is a nuanced issue. This answer delves into the circumstances under which such a statement can be considered admissible, focusing on the legal pri"
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "## Introduction\nIn the context of military operations, the ability to communicate effectively is crucial for maintaining order and ensuring the safety of personnel. When a major in the army disperses a dangerous mob without a Magistrate's order due to communication breakdowns, it is essential to und"
+        }
+      ],
+      "eval_loss": 0.8518,
+      "perplexity": 2.34,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 13.32,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct",
+        "resolved_adapter_path": "/home/ishan.jawale.pg26/legal_lora_out/legal-lora-vl-4b-1ep/final_adapter",
+        "adapter_declared_base": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct"
+      }
+    },
+    {
+      "label": "Qwen3-VL-4B old data (2ep)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 43.29,
+      "rouge_2": 23.85,
+      "rouge_l": 28.83,
+      "bleu_1": 42.93,
+      "bleu_2": 31.19,
+      "bleu_4": 20.13,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 61.25,
+      "citation_precision": 67.6,
+      "citation_f1": 61.17,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 1.06,
+      "tokens_per_sec": 84.3,
+      "avg_latency_sec": 6.01,
+      "cap_hit_rate": 17.7,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary of Section 114 of the Bharatiya Nyaya Sanhita, 2023\n\nSection 114 of the Bharatiya Nyaya Sanhita, 2023, deals with the concept of \"Hurt\" and its legal implications. The section defines hurt as the act of causing bodily pain, disease, or infirmity to any person. This definition is crucial "
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "## Introduction\nIn the realm of legal proceedings, the admissibility of a person's statement of refusing to sell stolen goods below value as evidence is a nuanced issue that requires careful consideration. This answer delves into the circumstances under which such a statement can be used as evidence"
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "## Introduction\nIn the context of a military operation, the major's decision to disperse a dangerous mob without a Magistrate's order is a critical moment that requires careful consideration. The situation is further complicated by the fact that the radio has just started working, allowing the major"
+        }
+      ],
+      "eval_loss": 0.832,
+      "perplexity": 2.3,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 13.32,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct",
+        "resolved_adapter_path": "/home/ishan.jawale.pg26/legal_lora_out/legal-lora-vl-4b/final_adapter",
+        "adapter_declared_base": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct"
+      }
+    },
+    {
+      "label": "Qwen3-VL-4B old data (4ep)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 38.66,
+      "rouge_2": 19.83,
+      "rouge_l": 25.59,
+      "bleu_1": 36.72,
+      "bleu_2": 25.98,
+      "bleu_4": 16.0,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 60.21,
+      "citation_precision": 64.4,
+      "citation_f1": 59.17,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 0.98,
+      "tokens_per_sec": 84.4,
+      "avg_latency_sec": 6.73,
+      "cap_hit_rate": 37.3,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary\nSection 114 of the Bharatiya Nyaya Sanhita, 2023, defines 'Hurt' as causing bodily pain, disease, or infirmity to any person. It also includes a provision for 'Voluntarily causing grievous hurt,' which involves causing grievous hurt with the intention or knowledge of causing grievous hur"
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "A person accused of receiving stolen goods can use their own statement of refusing to sell them below value as evidence if they are charged with receiving stolen property. This statement can be used to demonstrate that the accused was aware of the stolen nature of the goods and refused to sell them "
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "## Introduction\nIn the context of a military operation, the major's decision to disperse a dangerous mob without a Magistrate's order is a critical moment that requires careful consideration. The situation is further complicated by the fact that the radio has started working, allowing for communicat"
+        }
+      ],
+      "eval_loss": 0.8696,
+      "perplexity": 2.39,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 13.32,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct",
+        "resolved_adapter_path": "/home/ishan.jawale.pg26/legal_lora_out/legal-lora-vl-4b-4ep/final_adapter",
+        "adapter_declared_base": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct"
+      }
+    },
+    {
+      "label": "Qwen3-VL-8B old data (2ep)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 41.34,
+      "rouge_2": 22.65,
+      "rouge_l": 27.34,
+      "bleu_1": 39.07,
+      "bleu_2": 28.44,
+      "bleu_4": 18.31,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 64.29,
+      "citation_precision": 70.91,
+      "citation_f1": 64.56,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 0.95,
+      "tokens_per_sec": 105.3,
+      "avg_latency_sec": 5.33,
+      "cap_hit_rate": 38.5,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary of Section 114 of the Bharatiya Nyaya Sanhita, 2023\n\nSection 114 of the Bharatiya Nyaya Sanhita, 2023, deals with the concept of \"voluntarily causing grievous hurt.\" This section is crucial in understanding the legal consequences of causing grievous hurt, which is a serious offense under"
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "## Introduction\nIn the realm of criminal law, the prosecution of a person accused of receiving stolen goods often hinges on the evidence presented by the prosecution. One such piece of evidence that can be crucial is the accused's own statement of refusing to sell the goods below value. This stateme"
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "The major must immediately inform the District Magistrate about the situation, including the reason for the dispersal and the current status of the mob. This action is crucial to ensure that the Magistrate is aware of the situation and can take appropriate measures to maintain public safety. The maj"
+        }
+      ],
+      "eval_loss": 0.7927,
+      "perplexity": 2.21,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 21.51,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-8B-Instruct",
+        "resolved_adapter_path": "/home/ishan.jawale.pg26/legal_lora_out/legal-lora-vl-8b/final_adapter",
+        "adapter_declared_base": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-8B-Instruct"
+      }
+    },
+    {
+      "label": "Qwen3-VL-4B v2 (1ep, lr 1e-4, r32)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 65.47,
+      "rouge_2": 48.55,
+      "rouge_l": 54.5,
+      "bleu_1": 57.04,
+      "bleu_2": 46.2,
+      "bleu_4": 35.78,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 79.67,
+      "citation_precision": 84.81,
+      "citation_f1": 80.83,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 0.8,
+      "tokens_per_sec": 69.1,
+      "avg_latency_sec": 5.09,
+      "cap_hit_rate": 16.3,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary\nSection 114 of the Bharatiya Nyaya Sanhita, 2023 deals with hurt. The provision, as set out in the evidence, is summarised below.\n\n### Key Provisions\nThe text of the section reads as follows:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Not"
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "The statement can be used as evidence against them if the Court considers it relevant, but only if the Court is satisfied that the person had no reason to believe the goods were stolen. [Source: Section 157, BSA 2023]"
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "Under sub-section (2), because the order was given without a Magistrate's order, \"he shall forthwith report to the District Magistrate the fact that he has so done.\" [Source: Section 147, BNSS 2023]"
+        }
+      ],
+      "eval_loss": 0.7028,
+      "perplexity": 2.02,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 13.32,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct",
+        "resolved_adapter_path": "/home/ishan.jawale.pg26/legal_lora_out/legal-lora-vl-4b-v2/final_adapter",
+        "adapter_declared_base": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct"
+      }
+    },
+    {
+      "label": "Qwen3-VL-4B v2 (1ep, lr 5e-5, r32)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 64.55,
+      "rouge_2": 48.07,
+      "rouge_l": 53.96,
+      "bleu_1": 56.4,
+      "bleu_2": 45.75,
+      "bleu_4": 35.5,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 78.52,
+      "citation_precision": 84.51,
+      "citation_f1": 79.71,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 0.71,
+      "tokens_per_sec": 66.5,
+      "avg_latency_sec": 5.34,
+      "cap_hit_rate": 18.9,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary\nSection 114 of the Bharatiya Nyaya Sanhita, 2023 deals with hurt. The provision, as set out in the evidence, is summarised below.\n\n### Key Provisions\nThe evidence provides the following:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on "
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "The statement can be used as evidence against them if the Court considers it relevant, and the Court may also consider the statement as a fact in issue. [Source: Section 160, BSA 2023]"
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "Under sub-section (2), because the order was not made \"in accordance with the provisions of this section,\" the major \"shall forthwith make a report to the District Magistrate of the reasons for the failure to obtain such order.\" [Source: Section 146, BNSS 2023]"
+        }
+      ],
+      "eval_loss": 0.7113,
+      "perplexity": 2.04,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 13.32,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct",
+        "resolved_adapter_path": "/home/ishan.jawale.pg26/legal_lora_out/legal-lora-vl-4b-v2-lr5e-5/final_adapter",
+        "adapter_declared_base": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct"
+      }
+    },
+    {
+      "label": "Qwen3-VL-4B v2 (1ep, lr 1e-4, r64)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 65.12,
+      "rouge_2": 48.29,
+      "rouge_l": 54.19,
+      "bleu_1": 57.47,
+      "bleu_2": 46.47,
+      "bleu_4": 35.88,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 78.1,
+      "citation_precision": 82.98,
+      "citation_f1": 79.02,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 0.84,
+      "tokens_per_sec": 108.0,
+      "avg_latency_sec": 3.31,
+      "cap_hit_rate": 19.4,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary\nSection 114 of the Bharatiya Nyaya Sanhita, 2023 deals with hurt. The provision, as set out in the evidence, is summarised below.\n\n### Key Provisions\nThe evidence provides the following:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on "
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "They can use it if the Court considers that the person is not likely to be able to produce the original receipt or the goods themselves. [Source: Section 117, BSA 2023]"
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "Under sub-section (2), because the dispersal was done without a Magistrate's order, the major \"shall forthwith report to the District Magistrate the fact of such dispersal and the reasons for so doing.\" [Source: Section 149, BNSS 2023]"
+        }
+      ],
+      "eval_loss": 0.7003,
+      "perplexity": 2.01,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 13.57,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct",
+        "resolved_adapter_path": "/home/ishan.jawale.pg26/legal_lora_out/legal-lora-vl-4b-v2-r64/final_adapter",
+        "adapter_declared_base": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct"
+      }
+    },
+    {
+      "label": "Qwen3-VL-8B v2 (1ep, lr 1e-4, r32)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 65.34,
+      "rouge_2": 48.76,
+      "rouge_l": 54.47,
+      "bleu_1": 56.98,
+      "bleu_2": 46.28,
+      "bleu_4": 35.86,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 78.76,
+      "citation_precision": 83.77,
+      "citation_f1": 79.48,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 0.74,
+      "tokens_per_sec": 82.5,
+      "avg_latency_sec": 4.25,
+      "cap_hit_rate": 18.4,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary\nSection 114 of the Bharatiya Nyaya Sanhita, 2023 deals with hurt. The provision, as set out in the evidence, is summarised below.\n\n### Key Provisions\nThe text of the section reads as follows:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Not"
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "The statement can be used as evidence if the Court considers it relevant, but it cannot be used to prove that the accused knew the goods were stolen. [Source: Section 16, BSA 2023]"
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "Under sub-section (2), the major \"shall forthwith report the fact to the District Magistrate and shall, if so required by the District Magistrate, produce the persons arrested before him.\" [Source: Section 149, BNSS 2023]"
+        }
+      ],
+      "eval_loss": 0.6716,
+      "perplexity": 1.96,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 21.51,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-8B-Instruct",
+        "resolved_adapter_path": "/home/ishan.jawale.pg26/legal_lora_out/legal-lora-vl-8b-v2/final_adapter",
+        "adapter_declared_base": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-8B-Instruct"
+      }
+    },
+    {
+      "label": "Qwen3-VL-4B v2 (2ep, lr 1e-4, r32)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 66.38,
+      "rouge_2": 49.25,
+      "rouge_l": 54.71,
+      "bleu_1": 58.5,
+      "bleu_2": 47.41,
+      "bleu_4": 36.67,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 78.43,
+      "citation_precision": 82.68,
+      "citation_f1": 79.0,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 0.8,
+      "tokens_per_sec": 68.3,
+      "avg_latency_sec": 5.21,
+      "cap_hit_rate": 16.1,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary\nSection 114 of the Bharatiya Nyaya Sanhita, 2023 deals with hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nThe text of the section reads as follows:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### No"
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "The person can use their own statement as evidence only if the Court considers it relevant, which typically occurs when the prosecution fails to prove the accused actually received the goods. [Source: Section 23, BSA 2023]"
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "Under sub-section (2), because the order was not made in the presence of a Magistrate, the major \"shall forthwith communicate to the District Magistrate the substance of the order so made and the reasons for so making it.\" [Source: Section 149, BNSS 2023]"
+        }
+      ],
+      "eval_loss": 0.6917,
+      "perplexity": 2.0,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 13.32,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct",
+        "resolved_adapter_path": "/home/ishan.jawale.pg26/legal_lora_out/legal-lora-vl-4b-v2-e2/final_adapter",
+        "adapter_declared_base": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct"
+      }
+    },
+    {
+      "label": "Qwen3-VL-8B v2 (1ep, lr 2e-4, r32)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 65.96,
+      "rouge_2": 49.27,
+      "rouge_l": 54.92,
+      "bleu_1": 56.95,
+      "bleu_2": 46.25,
+      "bleu_4": 35.86,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 78.93,
+      "citation_precision": 83.24,
+      "citation_f1": 79.37,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 0.75,
+      "tokens_per_sec": 81.8,
+      "avg_latency_sec": 4.23,
+      "cap_hit_rate": 19.1,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary\nSection 114 of the Bharatiya Nyaya Sanhita, 2023 deals with hurt. The provision, as set out in the evidence, is summarised below.\n\n### Key Provisions\nThe text of the section reads as follows:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Not"
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "The statement can be used as evidence if the accused proves that the person who sold the goods to them knew or had reason to believe that the goods were stolen. [Source: Section 13, BSA 2023]"
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "Under sub-section (2), the major \"shall forthwith report the fact to the District Magistrate and shall, if so required by the District Magistrate, produce the persons whom he has dispersed.\" [Source: Section 149, BNSS 2023]"
+        }
+      ],
+      "eval_loss": 0.6721,
+      "perplexity": 1.96,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 21.51,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-8B-Instruct",
+        "resolved_adapter_path": "/home/ishan.jawale.pg26/legal_lora_out/legal-lora-vl-8b-v2-lr2e-4/final_adapter",
+        "adapter_declared_base": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-8B-Instruct"
+      }
+    },
+    {
+      "label": "Qwen3-VL-8B v2 (2ep, lr 1e-4, r32)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 66.66,
+      "rouge_2": 49.61,
+      "rouge_l": 55.02,
+      "bleu_1": 58.56,
+      "bleu_2": 47.5,
+      "bleu_4": 36.72,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 78.88,
+      "citation_precision": 84.04,
+      "citation_f1": 79.96,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 0.76,
+      "tokens_per_sec": 82.6,
+      "avg_latency_sec": 4.23,
+      "cap_hit_rate": 16.9,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary\nSection 114 of the Bharatiya Nyaya Sanhita, 2023 deals with hurt. The provision, as set out in the evidence, is summarised below.\n\n### Key Provisions\nThe text of the section reads as follows:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Not"
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "The statement can be used as evidence only if the Court considers it to be a relevant fact, meaning it is legally admissible and pertinent to the case. [Source: Section 26, BSA 2023]"
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "Under sub-section (2), the major \"shall forthwith report the circumstances of the case to the District Magistrate, and shall, until the orders of the Magistrate are received, remain in the place in which he is, and hold the mob in check.\" [Source: Section 149, BNSS 2023]"
+        }
+      ],
+      "eval_loss": 0.6612,
+      "perplexity": 1.94,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 21.51,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-8B-Instruct",
+        "resolved_adapter_path": "/home/ishan.jawale.pg26/legal_lora_out/legal-lora-vl-8b-v2-e2/final_adapter",
+        "adapter_declared_base": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-8B-Instruct"
+      }
+    },
+    {
+      "label": "Qwen3-VL-4B v2 (1ep, lr 2e-4, r32)",
+      "type": "HPC GPU (bf16)",
+      "rouge_1": 65.14,
+      "rouge_2": 48.2,
+      "rouge_l": 54.08,
+      "bleu_1": 57.21,
+      "bleu_2": 46.35,
+      "bleu_4": 35.91,
+      "bleu_note": "corpus-level (n-gram counts summed over all scored samples)",
+      "citation_recall": 77.82,
+      "citation_precision": 82.23,
+      "citation_f1": 78.53,
+      "n_citation_applicable": 530,
+      "legal_terminology_density": 0.77,
+      "tokens_per_sec": 68.4,
+      "avg_latency_sec": 5.15,
+      "cap_hit_rate": 18.4,
+      "n_samples": 603,
+      "n_scored": 603,
+      "samples": [
+        {
+          "prompt": "You are an expert Indian Legal Assistant. Your task is to answer the user's question accurately using ONLY the provided evidence from Indian Acts, Statutes, and Supreme Court or High Court precedents.\n\nIMPORTANT RULES & FORMATTING:\n1. Do not invent l",
+          "gold": "### Summary\nSection 114 of the BNS covers hurt. The evidence supplies the text of the section, reproduced below.\n\n### Key Provisions\nAccording to Evidence 3:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on the evidence\nEvidence 1 is Section 114 of",
+          "predicted": "### Summary\nSection 114 of the Bharatiya Nyaya Sanhita, 2023 deals with hurt. The provision, as set out in the evidence, is summarised below.\n\n### Key Provisions\nThe evidence provides the following:\n- Whoever causes bodily pain, disease or infirmity to any person is said to cause hurt.\n\n### Note on "
+        },
+        {
+          "prompt": "Under what circumstance can a person accused of receiving stolen goods use their own statement of refusing to sell them below value as evidence?",
+          "gold": "They may prove these statements because they are explanatory of conduct influenced by facts in issue, fitting the exception where an admission is relevant otherwise than as an admission. [Source: Section 19, BSA 2023]",
+          "predicted": "The statement can be used as evidence if the Court considers it relevant, and the accused has not been convicted of the offence of receiving stolen property. [Source: Section 160, BSA 2023]"
+        },
+        {
+          "prompt": "A major in the army disperses a dangerous mob without a Magistrate's order because communications are down. An hour later, the radio starts working and they contact the District Magistrate. What must the major do now?",
+          "gold": "The section dictates that \"if... it becomes practicable for him to communicate with an Executive Magistrate, he shall do so, and shall thenceforward obey the instructions of the Magistrate.\" [Source: Section 150, BNSS 2023]",
+          "predicted": "Under sub-section (2), because the order was not given by a Magistrate, the major \"shall forthwith report to the District Magistrate the fact that he has taken such order.\" [Source: Section 148, BNSS 2023]"
+        }
+      ],
+      "eval_loss": 0.7061,
+      "perplexity": 2.03,
+      "n_loss_ok": 603,
+      "n_loss_failed": 0,
+      "n_failed": 0,
+      "peak_vram_gib": 13.32,
+      "settings": {
+        "n_samples": 603,
+        "test_data_path": "data/v2/test.jsonl",
+        "test_data_sha256": "18b25a4ec453929b1f2f0e0129d6334101b0e1c88960b490898b0a50ee0bc2a8",
+        "skip_first": 0,
+        "train_data_path": "data/v2/train.jsonl",
+        "overlap_removed": 0,
+        "decoding": "greedy",
+        "max_gen_tokens": 768,
+        "seed": null,
+        "gen_batch_size": 8,
+        "quant": "none",
+        "resolved_base_path": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct",
+        "resolved_adapter_path": "/home/ishan.jawale.pg26/legal_lora_out/legal-lora-vl-4b-v2-lr2e-4/final_adapter",
+        "adapter_declared_base": "/scratch/ishan.jawale.pg26/models/Qwen3-VL-4B-Instruct"
+      }
+    }
+  ],
+  "older_runs": []
+}

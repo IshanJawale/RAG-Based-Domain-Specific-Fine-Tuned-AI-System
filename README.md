@@ -8,33 +8,75 @@
 
 ## Results at a glance
 
-- **Perplexity down 44%.** 4B: 3.84 -> 2.14. 8B: 3.63 -> 2.06.
-- **BLEU-4 up 67%, ROUGE-2 up 59%** on the 4B model, so answers use the exact wording of Indian statutes and judgments (*ad interim injunction*, *prima facie case*, *Section 138 NI Act*).
-- **Beats Gemini 3.7 Flash on text overlap.** The fine-tuned 4B scores ROUGE-2 14.85% vs 10.91% and BLEU-4 4.57 vs 2.87, and slightly edges it on citation F1 (79.94% vs 79.18%).
+- **Better than the base model on every headline metric** (two narrow exceptions are explained under the table). The fine-tuned 4B (v2 data, 2 epochs) vs its base, on 521 test questions no model was trained on:
+
+  | Metric | Change |
+  |---|---|
+  | ROUGE-L | 21.7% -> 58.4% |
+  | BLEU-4 | 10.9 -> 41.0 |
+  | Citation recall | 69.8% -> 80.7% |
+  | Citation F1 | 55.8% -> 81.1% |
+  | Perplexity | 4.10 -> 2.00 |
+
+- **Fixes the old adapters' regressions.** The first adapters (trained on the uncleaned data) cited *fewer* provisions than their base models (8B citation F1 76.2% -> 74.6%). The v2 adapters cite more, and more precisely.
+- **4B is enough.** All eight v2 runs, 4B and 8B, score within 1 ROUGE-L point of each other (within noise). The 4B matches the 8B in 13 GB of GPU memory instead of 21.5 GB.
 - **Runs on a laptop.** As 4-bit GGUFs the fine-tuned models generate about 100 tokens/s (4B) and 63 tokens/s (8B) on an 8 GB RTX 5060 Laptop GPU, fully offline.
-- **Cheap to train.** RS-LoRA updates about 0.7% of the weights (33.5M of 4.4B; 58.7M of 8.3B). One epoch on the 4B takes 3.5 hours on a single NVIDIA RTX PRO 6000 48 GB slice.
+- **Cheap to train.** RS-LoRA updates about 0.7% of the weights (33.5M of 4.4B; 58.7M of 8.3B). One epoch of the 4B on the v2 data takes about 3.1 hours on a single NVIDIA RTX PRO 6000 48 GB slice.
 
 ### Benchmarks
 
-100 held-out Indian legal questions with no prompt overlap with the 47.5k training pairs. Evaluated in bf16 on the Plaksha HPC (NVIDIA RTX PRO 6000, 48 GB slice).
+**Test set:** 603 held-out Indian legal questions (`to_finetune/data/v2/test.jsonl`) with no prompt overlap with the 36.7k v2 training pairs.
 
-| Model | Perplexity ↓ | Eval loss ↓ | ROUGE-1 ↑ | ROUGE-2 ↑ | ROUGE-L ↑ | BLEU-4 ↑ | Citation recall ↑ | Citation F1 ↑ |
+**Clean subset:** 82 of the 603 questions also occur in the *old* training and validation data, so the old adapters had seen their answers. The table below uses the remaining **521 questions**, which no model trained on.
+
+**Settings:** greedy decoding, up to 768 new tokens, bf16 on the Plaksha HPC.
+
+| Model | Perplexity ↓ | Val loss ↓ | ROUGE-1 ↑ | ROUGE-2 ↑ | ROUGE-L ↑ | BLEU-4 ↑ | Citation recall ↑ | Citation F1 ↑ |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Qwen3-VL-4B (base) | 3.84 | 1.3442 | 27.34% | 9.33% | 16.86% | 2.74 | 81.11% | 75.97% |
-| Qwen3-VL-4B, LoRA 1 epoch | 2.16 | 0.7702 | **32.08%** | **14.85%** | **21.35%** | **4.57** | 78.34% | **79.94%** |
-| Qwen3-VL-4B, LoRA 2 epochs | 2.14 | 0.7592 | 31.89% | 14.54% | 20.79% | 4.34 | 78.52% | 76.60% |
-| Qwen3-VL-4B, LoRA 4 epochs (early-stopped at 1.28) | 2.23 | 0.8011 | 31.89% | 14.57% | 20.74% | 4.42 | 78.71% | 76.95% |
-| Qwen3-VL-8B (base) | 3.63 | 1.2884 | 27.40% | 9.52% | 16.85% | 2.90 | 80.17% | 76.19% |
-| Qwen3-VL-8B, LoRA 2 epochs | **2.06** | **0.7214** | 31.33% | 13.98% | 20.54% | 4.11 | 74.51% | 74.60% |
-| Gemini 3.7 Flash (cloud API) | n/a | n/a | 28.18% | 10.91% | 17.39% | 2.87 | **85.06%** | 79.18% |
+| Qwen3-VL-4B (base) | 4.10 | - | 33.56% | 16.52% | 21.71% | 10.85 | 69.78% | 55.76% |
+| Qwen3-VL-8B (base) | 3.90 | - | 34.73% | 16.16% | 21.36% | 10.44 | 70.04% | 56.73% |
+| 4B, old data, 1 epoch | 2.34 | - | 40.34% | 21.17% | 26.73% | 18.19 | 59.86% | 59.98% |
+| 4B, old data, 2 epochs | 2.30 | - | 41.66% | 23.11% | 27.99% | 19.77 | 60.02% | 59.66% |
+| 4B, old data, 4 epochs | 2.39 | - | 37.14% | 19.10% | 24.75% | 15.37 | 59.87% | 58.56% |
+| 8B, old data, 2 epochs | 2.21 | - | 39.60% | 21.64% | 26.36% | 17.63 | 64.64% | 64.30% |
+| 4B, v2, 1 epoch, lr 1e-4, r32 | 2.02 | 0.876 | 68.23% | 52.38% | 58.15% | 40.33 | **81.73%** | **82.33%** |
+| 4B, v2, 1 epoch, lr 5e-5 | 2.04 | 0.886 | 67.41% | 51.96% | 57.76% | 39.97 | 80.71% | 81.64% |
+| 4B, v2, 1 epoch, lr 2e-4 | 2.03 | 0.882 | 67.56% | 51.67% | 57.59% | 40.11 | 79.89% | 80.30% |
+| 4B, v2, 1 epoch, r64 | 2.01 | 0.874 | 67.70% | 51.99% | 57.84% | 40.28 | 80.32% | 80.82% |
+| **4B, v2, 2 epochs (recommended)** | 2.00 | 0.864 | **68.93%** | 52.89% | 58.36% | **41.01** | 80.74% | 81.10% |
+| 8B, v2, 1 epoch, lr 1e-4 | 1.96 | 0.834 | 67.77% | 52.39% | 58.15% | 39.97 | 80.79% | 81.25% |
+| 8B, v2, 1 epoch, lr 2e-4 | 1.96 | 0.839 | 68.12% | 52.62% | 58.29% | 40.05 | 80.73% | 80.90% |
+| 8B, v2, 2 epochs | **1.94** | **0.834** | 68.84% | **53.01%** | **58.49%** | 40.90 | 80.66% | 81.37% |
 
-Citation recall dips slightly after fine-tuning and Gemini leads on it. In the full app, citations come from the retrieved Acts and judgments rather than from the model's memory, which covers this gap.
+How to read the table:
+- **Perplexity** is computed over all 603 questions.
+- **Validation loss** is on the same 400 v2 validation rows for every v2 run. The old adapters were trained on different data, so they have no comparable value.
+- **Gaps between v2 runs are noise.** A paired bootstrap on ROUGE-L gives 95% intervals of about ±0.5 points: 8B vs 4B at 2 epochs is +0.13, and 2 epochs vs 1 epoch on 4B is +0.21.
+- **The headline gains hold on every source:**
+
+  | Source | Questions | ROUGE-L, base -> v2 |
+  |---|---|---|
+  | `gsms` (BNS/BNSS/BSA) | 105 | 5 -> 45 |
+  | open-ended `v3` | 298 | 19 -> 31 |
+  | `grounded` | 200 | 33 -> 95 |
+
+  The `grounded` answers follow a fixed answer-from-evidence template, so that score mostly measures format.
+
+**Two places where base still leads:**
+- **Citation recall on open-ended `v3` questions:** 72.4% for base vs 69.6% for fine-tuned. Base names many provisions, so it hits more of the gold ones but with low precision. Its citation F1 there is 60.0% vs 71.0%.
+- **"Legal terminology density":** base 1.71% vs fine-tuned 0.80%. The reference answers score 0.86%. The base model's answers are long (459 words on average vs 311 in the references, and 52% hit the length limit), so they are packed with legal terms; the fine-tuned answers match the references.
+
+**Earlier results:** the old adapters were compared with Gemini 3.7 Flash on the old 100-question benchmark (in `to_finetune/evaluation_report/`). That benchmark shared 13 questions with the training data, and Gemini has not been re-run on the v2 test set.
+
+In the full app, citations also come from the retrieved Acts and judgments rather than from the model's memory alone.
+
+> **Note:** the `legal-*` GGUFs on Hugging Face, which the app downloads, are still built from the *old* adapters. The v2 adapters are on the HPC (`~/legal_lora_out/legal-lora-vl-4b-v2-e2/final_adapter` and others). Until they are converted with `scripts/build_gguf.py` and uploaded, the app runs the older models.
 
 ### Why this approach works
 
 - **Fine-tuning plus retrieval.** Fine-tuning teaches the model the language and reasoning style of Indian law. Retrieval over 128K statutory sections and 5.5M judgment chunks supplies the actual provisions and precedents. Each covers what the other lacks.
-- **Training choices that held up.** RS-LoRA (scale alpha/sqrt(r) = 11.3) on all seven attention and MLP projections, loss computed only on the answer tokens, cosine schedule with early stopping. The epoch ablation shows one epoch already reaches the best ROUGE-2 and BLEU-4. In the 4-epoch run, early stopping kicked in at epoch 1.28 and saved about 9.5 GPU-hours.
-- **Rigorous evaluation.** The test set is fully unseen. Models are compared against both their own base and a commercial cloud model, using perplexity, ROUGE, BLEU and a legal-citation precision/recall metric.
+- **Training choices that held up.** RS-LoRA (scale alpha/sqrt(r) = 11.3) on all seven attention and MLP projections, loss computed only on the answer tokens, cosine schedule with early stopping. A sweep over learning rate (5e-5, 1e-4, 2e-4), rank (32, 64), epochs (1, 2) and model size (4B, 8B) found the default (lr 1e-4, r32) as good as any setting. A second epoch helped a little, and the data cleanup mattered far more than any hyperparameter.
+- **Rigorous evaluation.** The v2 test set is checked for prompt overlap with the training data. Questions the old adapters had seen are reported separately, and hyperparameters are chosen on validation loss, never on the test set. Models are compared against their own base using perplexity, ROUGE, BLEU and a legal-citation precision/recall metric. Gaps between runs are given with bootstrap confidence intervals.
 - **Sovereign and private.** Training, evaluation and inference all run on hardware we control (an on-premise HPC and an ordinary laptop). Client facts never have to leave the machine, which matters for legal work.
 - **Reproducible.** Data split with a fixed seed (42), Slurm jobs that checkpoint and resume themselves across time limits, and all adapters, GGUFs, data and the index stored on Hugging Face.
 
@@ -46,7 +88,7 @@ Every domain follows the same recipe: fine-tune an open model on that domain's d
 
 The legal domain is a locally deployable assistant for Indian law. Ask about statutes, precedents or a practical dispute, and get an answer grounded in retrieved Acts and court judgments. Ask it to draft a document, and it exports a court-style Word file: a bail application, plaint, writ petition, Section 138 notice and more.
 
-- **Domain fine-tuning.** Qwen3-VL-4B and 8B adapted with RS-LoRA on 47.5k Indian legal instruction pairs (about 0.7% of weights trained). Served by llama.cpp as 4-bit GGUFs: about 100 tokens/s (4B) and 63 tokens/s (8B) on an 8 GB laptop GPU.
+- **Domain fine-tuning.** Qwen3-VL-4B and 8B adapted with RS-LoRA on 36.7k cleaned Indian legal instruction pairs (v2: cleaned v3 data, BNS/BNSS/BSA QA and retrieval-grounded examples; about 0.7% of weights trained). Served by llama.cpp as 4-bit GGUFs: about 100 tokens/s (4B) and 63 tokens/s (8B) on an 8 GB laptop GPU.
 - **Federated retrieval.** LanceDB search over 128K statutory sections (3,100+ Acts), 547K Supreme Court and 5M High Court judgment chunks, reranked by a cross-encoder. The live web is added only when local evidence is weak.
 - **Drafting agent.** Recognises the requested document type, fills a format-specific template from the conversation and retrieved law, and exports a `.docx`. Also does interest and damages calculations.
 - **Private by design.** Inference can run entirely on a laptop GPU; no client facts need to leave the machine.
@@ -444,16 +486,18 @@ Not uploaded (re-downloadable or scratch): `finetuning_data/` (the public Indian
 
 ## Training and evaluation
 
-Fine-tuning runs on the Plaksha HPC with Slurm: RS-LoRA (r = 32, alpha = 64) on all attention and MLP projections, bf16, 4,096-token sequences, 2 epochs. See [`to_finetune/README.md`](to_finetune/README.md) and [`to_finetune/FINETUNING_INFO.md`](to_finetune/FINETUNING_INFO.md).
+Fine-tuning runs on the Plaksha HPC with Slurm: RS-LoRA (r = 32, alpha = 64) on all attention and MLP projections, bf16, 4,096-token sequences, on the v2 data in `to_finetune/data/v2/` (built by `to_finetune/build_dataset_v2.py`). See [`to_finetune/README.md`](to_finetune/README.md) and [`to_finetune/FINETUNING_INFO.md`](to_finetune/FINETUNING_INFO.md).
 
-Headline results on 100 held-out questions (full tables in the specification):
+Headline results on the 521 clean v2 test questions (full table under [Benchmarks](#benchmarks)):
 
-| Model | Perplexity | ROUGE-2 | BLEU-4 |
-|---|---|---|---|
-| Qwen3-VL-4B base -> fine-tuned (1 epoch) | 3.84 -> 2.16 | 9.33% -> 14.85% | 2.74 -> 4.57 |
-| Qwen3-VL-8B base -> fine-tuned | 3.63 -> 2.06 | 9.52% -> 13.98% | 2.90 -> 4.11 |
+| Model | Perplexity | ROUGE-L | BLEU-4 | Citation F1 |
+|---|---|---|---|---|
+| Qwen3-VL-4B base -> v2, 2 epochs | 4.10 -> 2.00 | 21.7% -> 58.4% | 10.9 -> 41.0 | 55.8% -> 81.1% |
+| Qwen3-VL-8B base -> v2, 2 epochs | 3.90 -> 1.94 | 21.4% -> 58.5% | 10.4 -> 40.9 | 56.7% -> 81.4% |
 
-Reports: `to_finetune/evaluation_report/` and `eval_results_local/`.
+Reports:
+- **Current (v2):** `to_finetune/results/eval_v2_full/`. Every model's answers (35 MB, not in git) are on the HPC in `~/to_finetune_v2/eval_v2_full/predictions/`. `to_finetune/rescore_predictions.py` recomputes the clean-subset and per-source scores from them.
+- **Old benchmark:** `to_finetune/evaluation_report/` and `eval_results_local/`.
 
 ---
 
