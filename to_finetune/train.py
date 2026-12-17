@@ -304,8 +304,8 @@ def lora_target_regex(is_moe: bool) -> str:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True, help="local path of the BASE model")
-    ap.add_argument("--train", default=str(HERE / "data" / "train.jsonl"))
-    ap.add_argument("--val", default=str(HERE / "data" / "val.jsonl"))
+    ap.add_argument("--train", default=str(HERE / "data" / "v2" / "train.jsonl"))
+    ap.add_argument("--val", default=str(HERE / "data" / "v2" / "val.jsonl"))
     ap.add_argument("--out", default=str(HERE / "outputs" / "legal-lora"), help="checkpoints (use /scratch)")
     ap.add_argument("--sync-dir", default=None, help="mirror adapter + progress.json here (use /home)")
     ap.add_argument("--quant", choices=["none", "4bit"], default="none")

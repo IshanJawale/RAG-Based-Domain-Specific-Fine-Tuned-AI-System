@@ -34,15 +34,15 @@
 set -uo pipefail
 
 # ------------------------------ settings (override with --export) ------------------------------------
-RUN_NAME="${RUN_NAME:-legal-lora-vl-4b}"
+RUN_NAME="${RUN_NAME:-legal-lora-vl-4b-v2-e2}"           # give each NEW run its own name: an existing one resumes
 MODEL="${MODEL:-${SCRATCH:-/scratch/$USER}/models/Qwen3-VL-4B-Instruct}"     # base model folder
 EPOCHS="${EPOCHS:-2}"
 LR="${LR:-1e-4}"
 BATCH="${BATCH:-4}"                                   # micro batch (4 is rock-solid on 48GB MIG slice)
 ACCUM="${ACCUM:-4}"                                   # effective batch = BATCH*ACCUM = 16
 MAXLEN="${MAXLEN:-4096}"
-TRAIN_FILE="${TRAIN_FILE:-data/train.jsonl}"                # e.g. TRAIN_FILE=data/v2/train.jsonl
-VAL_FILE="${VAL_FILE:-data/val.jsonl}"                      # early stopping only; never the test set
+TRAIN_FILE="${TRAIN_FILE:-data/v2/train.jsonl}"             # cleaned v2 data (build_dataset_v2.py); old: data/train.jsonl
+VAL_FILE="${VAL_FILE:-data/v2/val.jsonl}"                   # early stopping only; never the test set
 EVAL_SAMPLES="${EVAL_SAMPLES:-400}"                          # random val subset used for eval loss
 CKPT_EVERY="${CKPT_EVERY:-200}"                       # optimizer steps between checkpoint + eval
 LORA_R="${LORA_R:-32}"

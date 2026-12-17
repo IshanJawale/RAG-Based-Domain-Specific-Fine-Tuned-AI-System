@@ -1,6 +1,6 @@
 # Fine-tuning on Plaksha HPC (48 GB RTX PRO 6000 slice)
 
-LoRA fine-tune of **Qwen3-VL-4B-Instruct** (bf16) on `data/train.jsonl` (47.5k legal instruction pairs) with checkpoints,
+LoRA fine-tune of **Qwen3-VL-4B-Instruct** (bf16) on the cleaned v2 data, `data/v2/train.jsonl` (36.7k legal instruction pairs; built by `build_dataset_v2.py`), with checkpoints,
 auto-resume and a `progress.json` status file, so short Slurm wall-times are not a problem.
 
 ```
@@ -12,7 +12,9 @@ to_finetune/
   modeling.py       model loader used by train.py / merge_adapter.py
   status.py         pretty-print progress.json
   merge_adapter.py  merge the finished LoRA into the base model (run on your laptop or the HPC)
-  data/train.jsonl  47,500 examples (147 MB)      data/val.jsonl  2,500 examples (8 MB)
+  data/v2/          train 36,675 / val 997 / test 603 (default; build_dataset_v2.py)
+  data/train.jsonl  old data: 47,500 examples      data/val.jsonl  2,500 (old benchmark; shares questions with train)
+  build_gguf_hpc.sh merge + convert an adapter to the Q4_K_M GGUF the app runs, on a CPU Slurm job
   logs/             Slurm stdout/stderr
 ```
 
@@ -60,14 +62,19 @@ Real run:
 cd ~/to_finetune && mkdir -p logs
 sbatch job.sh
 ```
-To train on the cleaned v2 dataset (built locally by `python to_finetune/build_dataset_v2.py`, then copy
-`data/v2/train.jsonl` and `data/v2/val.jsonl` to the cluster; `test.jsonl` is only for the final benchmark):
+By default this trains the recommended setup: the cleaned v2 data (`data/v2/`, built locally by
+`python to_finetune/build_dataset_v2.py` and copied to the cluster), 2 epochs, lr 1e-4, rank 32. `test.jsonl` is only for
+the final benchmark. A new run needs its own name, for example:
 ```bash
-sbatch --export=ALL,TRAIN_FILE=data/v2/train.jsonl,VAL_FILE=data/v2/val.jsonl,EPOCHS=1,RUN_NAME=legal-lora-vl-4b-v2 job.sh
+sbatch --export=ALL,RUN_NAME=legal-lora-vl-4b-v2-myrun,EPOCHS=1 job.sh
 ```
-`RUN_NAME` must be new: it picks the checkpoint folder, and a run resumes from whatever checkpoint is already there.
+`RUN_NAME` must be new: it picks the checkpoint folder, and a run resumes from whatever checkpoint is already there. The
+default name, `legal-lora-vl-4b-v2-e2`, is the finished recommended run, so re-running it does nothing new. For the old data,
+pass `TRAIN_FILE=data/train.jsonl,VAL_FILE=data/val.jsonl`.
 
-Change the wall-time by editing `#SBATCH --time=` (must be <= your QOS limit; `course` = 4 h). Everything else adapts.
+Change the wall-time by editing `#SBATCH --time=`. It must be within your QOS limit (`course` 36 h, `general` 12 h) and,
+on `msai-ai-dl`, within what is left of its 30 h monthly allowance; when that runs out, add `--account=general`.
+Everything else adapts.
 
 ## 5. Monitor
 ```bash
