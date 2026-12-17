@@ -70,7 +70,7 @@ How to read the table:
 
 In the full app, citations also come from the retrieved Acts and judgments rather than from the model's memory alone.
 
-> **Note:** the `legal-*` GGUFs on Hugging Face, which the app downloads, are still built from the *old* adapters. The v2 adapters are on the HPC (`~/legal_lora_out/legal-lora-vl-4b-v2-e2/final_adapter` and others). Until they are converted with `scripts/build_gguf.py` and uploaded, the app runs the older models.
+> **Note:** `legal-qwen3-vl-4b.Q4_K_M.gguf` is now built from the recommended v2 adapter (4B, 2 epochs; sha256 `3933e997…d878d6eb`) with `to_finetune/build_gguf_hpc.sh`. On 12 test questions it matches the bf16 HPC evaluation (ROUGE-L about 96 on `grounded`, 47 on `gsms`) at the same speed, about 91 tokens/s on an 8 GB laptop GPU. The `legal-qwen3-vl-8b` GGUF is still the old-data model. Until the new 4B file is uploaded to Hugging Face, `setup.sh` on a fresh machine still downloads the old 4B.
 
 ### Why this approach works
 
@@ -363,6 +363,12 @@ If a GGUF or `tools/llama.cpp` is missing, that model falls back to the transfor
 python scripts/build_gguf.py 4b          # -> Models/gguf/legal-qwen3-vl-4b.Q4_K_M.gguf
 python scripts/build_gguf.py 8b
 python scripts/build_gguf.py 4b --base   # -> qwen3-vl-4b-instruct.Q4_K_M.gguf (no adapter)
+```
+
+Without enough free RAM, build on the HPC instead. `to_finetune/build_gguf_hpc.sh` does the same merge and quantization on a CPU-only Slurm job; its header lists a one-time login-node setup. Download the result to `Models/gguf/` under the same name:
+
+```bash
+sbatch --export=ALL,SIZE=4b,ADAPTER=$HOME/legal_lora_out/legal-lora-vl-4b-v2-e2/final_adapter build_gguf_hpc.sh
 ```
 
 ---
