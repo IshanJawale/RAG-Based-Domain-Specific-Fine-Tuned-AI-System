@@ -141,5 +141,5 @@ PY
 fi
 
 step "Done"
-echo "Start the app:   $VENV_BIN/streamlit$EXE run app/app.py"
+echo "Start the app:   $PY app/server.py"
 echo "Or the CLI:      $PY main.py \"What is anticipatory bail?\""

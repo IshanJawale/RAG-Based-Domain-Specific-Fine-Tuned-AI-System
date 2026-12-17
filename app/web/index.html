@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SEVA AI</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/alegreya-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/alegreya-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme-init.js"></script>
+</head>
+<body>
+  <a class="skip" href="#composer-input">Skip to the question box</a>
+
+  <div id="app" class="app" data-nav="closed">
+    <aside id="sidebar" class="sidebar" aria-label="Menu">
+      <div class="side-top">
+        <div class="brand">
+          <span class="wordmark">SEVA AI</span>
+          <button type="button" id="nav-close" class="icon-btn only-narrow" aria-label="Close menu"></button>
+        </div>
+        <button type="button" id="domain-btn" class="domain-btn" aria-haspopup="menu" aria-expanded="false">
+          <span class="domain-name">Legal</span>
+        </button>
+        <button type="button" id="new-chat" class="btn btn-block">New chat</button>
+      </div>
+      <nav id="chat-list" class="chat-list" aria-label="Recent chats"></nav>
+      <div class="side-foot">
+        <button type="button" id="open-settings" class="side-link">Settings</button>
+        <button type="button" id="open-phone" class="side-link">Phone access</button>
+        <button type="button" id="toggle-theme" class="side-link">Dark theme</button>
+      </div>
+    </aside>
+    <div id="nav-scrim" class="nav-scrim"></div>
+
+    <main id="main" class="main" data-mode="empty">
+      <header class="topbar">
+        <button type="button" id="nav-open" class="icon-btn only-narrow" aria-label="Open menu"></button>
+        <h1 id="chat-title" class="chat-title"></h1>
+        <div id="chat-actions" class="chat-actions" hidden>
+          <a id="export-chat" class="icon-btn" aria-label="Export chat as Markdown" title="Export chat as Markdown"></a>
+          <button type="button" id="rename-chat" class="icon-btn" aria-label="Rename chat" title="Rename chat"></button>
+          <button type="button" id="delete-chat" class="icon-btn" aria-label="Delete chat" title="Delete chat"></button>
+        </div>
+      </header>
+
+      <section id="empty-head" class="empty-head">
+        <h2>Ask about Indian law</h2>
+        <p>Answers come from Acts and court judgments on this computer. The assistant can also draft notices, petitions and applications as Word files.</p>
+      </section>
+
+      <div id="notice-bar" class="notice-bar" role="status"></div>
+
+      <div id="thread" class="thread">
+        <div id="messages" class="thread-inner"></div>
+      </div>
+
+      <div class="composer-wrap">
+        <form id="composer" class="composer" autocomplete="off">
+          <label for="composer-input" class="sr-only">Your question</label>
+          <textarea id="composer-input" rows="1" maxlength="4000"
+            placeholder="Ask a question or request a draft"></textarea>
+          <div class="composer-row">
+            <button type="button" id="model-chip" class="chip" aria-label="Change model in Settings"></button>
+            <span class="hint">Enter to send, Shift+Enter for a new line</span>
+            <button type="submit" id="send" class="send" aria-label="Send question" disabled></button>
+          </div>
+        </form>
+      </div>
+
+      <section id="empty-foot" class="empty-foot">
+        <ul id="suggestions" class="suggestions"></ul>
+        <p id="kb-note" class="kb-note"></p>
+      </section>
+    </main>
+  </div>
+
+  <div id="overlay-root"></div>
+
+  <div id="login" class="login" hidden>
+    <form id="login-form" class="login-card">
+      <span class="wordmark">SEVA AI</span>
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" autocomplete="current-password" required>
+      <p id="login-error" class="field-error" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-block">Open</button>
+    </form>
+  </div>
+
+  <script src="vendor/marked.min.js"></script>
+  <script src="vendor/purify.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

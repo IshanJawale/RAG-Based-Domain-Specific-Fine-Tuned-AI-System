@@ -92,7 +92,7 @@ def main():
 
     print("\nYou can now run:")
     print("  python main.py          <- interactive Q&A")
-    print("  streamlit run app/app.py <- Streamlit UI")
+    print("  python app/server.py    <- web app")
     print("\n")
 
 

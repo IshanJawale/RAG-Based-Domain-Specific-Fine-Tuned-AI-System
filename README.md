@@ -269,28 +269,27 @@ python -c "import lancedb; db = lancedb.connect('data/lancedb'); print({t: db.op
 ### Web app
 
 ```bash
-streamlit run app/app.py
+python app/server.py
 ```
 
-Open <http://localhost:8501>. The landing page lists domains; **Legal** is live and the others are placeholders. In the legal chat:
+Open <http://localhost:8501> (the browser opens by itself; `--no-browser` stops that, `--port 8502` changes the port). The server is a small Starlette app with a plain HTML, CSS and JavaScript page in `app/web/`: no build step, and it works offline (the fonts, Markdown renderer and sanitiser are bundled). The search index loads in the background, and the page says so until it is ready. In the chat:
 
-- **Sidebar, top:** new chat and the recent-chats list (saved to `app/chat_history/legal.json`). The menu next to a chat's title renames or deletes it, and the download icon exports it as Markdown.
-- **LLM backend:** pick the model. Options appear depending on what is available:
-  - *Qwen3-VL-8B-Legal / 4B-Legal (Fine-Tuned)*: the fine-tuned models, run locally by llama-server (see [Local inference](#local-inference-llama-server)).
-  - *Qwen3-VL-4B / 8B-Instruct*: the same models without fine-tuning, for comparison.
-  - *Qwen3-VL-Legal (HPC Cluster)*: the fine-tuned model served from the HPC (see below).
-  - *Gemini (Cloud API)*: needs `GEMINI_API_KEY`.
-- **Agent and search settings:** toggle web search (off keeps every answer on the local corpus, including the agent's tools), agent tool calling (needed for `.docx` export), chat context (follow-ups), number of retrieval candidates and reranked passages, and whether to show citations and routing.
-- Answers **stream** as they are generated (local and Gemini models; the HPC server returns its answer in one piece).
+- **Sidebar:** new chat, recent chats grouped by day (saved to `app/chat_history/legal.json`), a per-chat menu to rename or delete, and **Clear all chats**. The domain switcher lists Legal; Medicine, Engineering and Finance are placeholders. Under the chat title, the download icon exports the chat as Markdown.
+- **Answers** stream as they are generated (local and Gemini models; the HPC server returns its answer in one piece), with the research steps listed first. On a wide screen the retrieved authorities sit in a margin beside the answer, numbered in rank order; click one for its excerpt. On a phone they fold into an **Authorities** disclosure under the answer.
+- **How this was answered** under each answer shows the router plan, intent, evidence used and why (turn it off with *Show routing reasoning*).
+- **Settings** (right-hand drawer, saved in the browser):
+  - *Model*: the fine-tuned Qwen3-VL-8B-Legal / 4B-Legal models run locally by llama-server (see [Local inference](#local-inference-llama-server)); Qwen3-VL-4B / 8B-Instruct are the same models without fine-tuning, for comparison; *Qwen3-VL-Legal (HPC Cluster)* is served from the HPC (see below); *Gemini (Cloud API)* needs `GEMINI_API_KEY`.
+  - Web search (off keeps every answer on the local corpus, including the agent's tools), agent tool calling (needed for `.docx` export), chat context (follow-ups), the number of retrieval candidates and reranked passages, and whether to show citations and routing.
 - **Follow-ups** such as *"and the limitation period for it?"* are resolved against the previous question, and the last few messages are passed to the model.
-- Each answer has expandable **Query routing** (intent, document format, evidence used and why) and **Retrieved authorities** panels.
-- Generated documents get a download button, an in-chat **preview** (blanks highlighted, plus the drafter's checklist) and a **Fill in missing details** form that re-renders the `.docx`. You can also ask for changes in chat, e.g. *"change the cheque amount to Rs 5,00,000"*, and the agent revises the same document.
+- Generated documents appear as a small sheet with **Download .docx**, a **Preview** (blanks highlighted, plus the drafter's checklist) and **Fill in details**, a form that re-renders the `.docx`. You can also ask for changes in chat, e.g. *"change the cheque amount to Rs 5,00,000"*, and the agent revises the same document.
+
+The first answer with a local model, or after switching models, waits 3-5 seconds while llama-server loads it onto the GPU. One answer is produced at a time; a second request waits for the first.
 
 The first answer with a local model, or after switching models, waits 3-5 seconds while llama-server loads it onto the GPU.
 
 ### Using it from a phone
 
-The laptop stays the backend (models, index, GPU); a phone only shows the page. A few seconds after `streamlit run app/app.py` opens the browser, the terminal prints a link and a QR code. Scan it with the phone camera. The same QR codes are under **Open on your phone** on the home page and in the chat sidebar (one per link), so visitors can scan them off the laptop screen. The layout adapts to phone screens: the sidebar starts closed (open it with `»`), metrics wrap and long citations wrap instead of scrolling sideways.
+The laptop stays the backend (models, index, GPU); a phone only shows the page. A few seconds after `python app/server.py` starts, the terminal prints a link and a QR code. Scan it with the phone camera. The same QR codes are under **Phone access** in the sidebar (one per link), so visitors can scan them off the laptop screen. The layout adapts to phone screens: the sidebar becomes a menu behind the button at the top left, and the authorities fold under each answer.
 
 The app tries these links in order and always offers the local ones as well:
 
@@ -304,7 +303,7 @@ The app tries these links in order and always offers the local ones as well:
 | Setting in `.env` | Effect |
 |---|---|
 | `TUNNEL` | `cloudflare`, `ngrok` or `none` to use only that one (default: the first that works) |
-| `APP_PASSWORD` | Anyone opening the app from another device must enter this password first. The laptop itself (`localhost`) is never asked. Recommended with a public tunnel. |
+| `APP_PASSWORD` | Anyone opening the app from another device must enter this password first. The laptop's own browser is never asked; tunnel traffic always is, even though it reaches the server from `localhost`. Recommended with a public tunnel. `APP_SECRET` (optional) keeps phones signed in across restarts. |
 | `MOBILE_ACCESS=0` | No tunnel and no QR code. |
 
 Things to know:
@@ -312,7 +311,7 @@ Things to know:
 - Python needs inbound access in Windows Firewall for the hotspot and Wi-Fi links. Allow it when Windows asks on first run.
 - Everyone shares the laptop's chat history, so phones see (and can delete) the saved chats. Clear old chats before a demo.
 - One GPU answers one question at a time, so several phones asking at once wait for each other.
-- With `--server.headless true` no browser opens, so the QR code appears after the first visit to the page.
+- The QR code is printed when the server starts, whether or not a browser opens (`--no-browser`).
 
 ### Command line
 
@@ -330,7 +329,7 @@ Start the inference server on the cluster (`to_finetune/job_server.sh`), then op
 ssh -N -L 8000:cn02:8000 YOUR_HPC_USER@hpc.plaksha.edu.in
 ```
 
-The app detects the server on `localhost:8000` and lists it as a backend; the sidebar shows the GPU and model it is running.
+The app detects the server on `localhost:8000` and lists it as a backend; Settings shows the GPU and model it is running.
 
 ---
 
@@ -467,10 +466,10 @@ Not uploaded (re-downloadable or scratch): `finetuning_data/` (the public Indian
 
 | Path | What it is |
 |---|---|
-| `app/app.py` | Streamlit entry point (navigation) |
-| `app/app_pages/` | `home.py` (domain landing page), `legal_chat.py` (legal chat) |
+| `app/server.py` | Web app server (Starlette): chat, streaming answers, documents, phone access |
+| `app/web/` | The page: `index.html`, `css/`, `js/` modules, bundled fonts and Markdown libraries in `fonts/` and `vendor/` |
 | `app/chat_store.py` | Chat history persistence |
-| `.streamlit/config.toml` | App theme |
+| `app/mobile_access.py` | Phone access: tunnel, local links, terminal QR code |
 | `src/pipeline.py` | Shared pipeline: routing, retrieval, evidence decision, answer (used by the app and CLI) |
 | `src/routing.py` | Intent router (regex fast paths, LLM fallback) |
 | `src/retrieval.py`, `src/reranking.py` | LanceDB retrieval and cross-encoder reranking |
@@ -530,5 +529,5 @@ Reports:
 | CUDA out of memory | Use the 4B model, lower `LLAMA_CTX`, close other GPU apps, or switch to the HPC or Gemini backend. |
 | "HPC tunnel not connected" | Start the server on the cluster and open the SSH tunnel shown above. |
 | No web results | Set `TAVILY_API_KEY` in `.env` and check that **Web search (Tavily)** is on under *Agent and search settings*; the toggle is greyed out when no key is set. |
-| No download button after a drafting request | Turn on **Agent tool calling** in the sidebar. |
+| No download button after a drafting request | Turn on **Agent tool calling** in Settings. |
 | Push rejected for secrets | Never hardcode keys; keep them in `.env`. GitHub push protection blocks commits containing them. |
