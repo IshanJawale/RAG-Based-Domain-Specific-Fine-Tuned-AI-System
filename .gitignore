@@ -117,3 +117,6 @@ models/_merged-*/
 /Hackathon/
 /Confai/
 /hpc_info.txt
+
+# Per-model eval answers (35 MB; kept on the HPC in ~/to_finetune_v2/eval_v2_full/predictions/)
+to_finetune/results/eval_v2_full/predictions/

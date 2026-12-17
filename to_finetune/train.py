@@ -20,10 +20,12 @@ Typical (48 GB RTX PRO 6000 slice, 8B model, bf16 LoRA):
 """
 
 import argparse
+import hashlib
 import inspect
 import json
 import math
 import os
+import random
 import shutil
 import signal
 import sys
@@ -51,11 +53,14 @@ STOP = {"reason": None}  # set by signal handlers, read by RunMonitor
 class SFTDataset(Dataset):
     """Pre-tokenised examples; labels are -100 on the prompt, real ids on the answer."""
 
-    def __init__(self, path, tokenizer, max_len, limit=0, name="data"):
+    def __init__(self, path, tokenizer, max_len, limit=0, name="data", sample_seed=None):
         self.items, self.lengths = [], []
         dropped, total_tok, label_tok = 0, 0, 0
         rows = [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()]
-        if limit:
+        if limit and sample_seed is not None and limit < len(rows):
+            # random subset: the file's first N rows can all come from one source (it may be ordered by source)
+            rows = random.Random(sample_seed).sample(rows, limit)
+        elif limit:
             rows = rows[:limit]
         t0 = time.time()
         for i, r in enumerate(rows):
@@ -299,8 +304,8 @@ def lora_target_regex(is_moe: bool) -> str:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True, help="local path of the BASE model")
-    ap.add_argument("--train", default=str(HERE / "data" / "train.jsonl"))
-    ap.add_argument("--val", default=str(HERE / "data" / "val.jsonl"))
+    ap.add_argument("--train", default=str(HERE / "data" / "v2" / "train.jsonl"))
+    ap.add_argument("--val", default=str(HERE / "data" / "v2" / "val.jsonl"))
     ap.add_argument("--out", default=str(HERE / "outputs" / "legal-lora"), help="checkpoints (use /scratch)")
     ap.add_argument("--sync-dir", default=None, help="mirror adapter + progress.json here (use /home)")
     ap.add_argument("--quant", choices=["none", "4bit"], default="none")
@@ -350,7 +355,7 @@ def main():
     tok = load_tokenizer(args.model)
     print("Tokenising datasets ...", flush=True)
     train_ds = SFTDataset(args.train, tok, args.max_len, args.limit, "train")
-    val_ds = SFTDataset(args.val, tok, args.max_len, args.eval_samples, "val")
+    val_ds = SFTDataset(args.val, tok, args.max_len, args.eval_samples, "val", sample_seed=args.seed)
     if len(train_ds) == 0:
         sys.exit("No training examples found.")
 
@@ -430,6 +435,9 @@ def main():
 
     meta = {k: v for k, v in vars(args).items()}
     meta.update(arch)
+    # Record exactly which data produced this adapter (paths alone are ambiguous across dataset versions)
+    meta["data_sha256"] = {k: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+                           for k, p in (("train", args.train), ("val", args.val))}
     meta.update({"train_examples": len(train_ds), "val_examples": len(val_ds), "effective_batch": eff_bs,
                  "steps_per_epoch": steps_per_epoch, "warmup_steps": warmup_steps})
     budget_s = args.time_budget_min * 60 if args.time_budget_min > 0 else 0

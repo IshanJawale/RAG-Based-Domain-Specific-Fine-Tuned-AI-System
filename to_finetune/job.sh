@@ -16,28 +16,34 @@
 # =====================================================================================================
 #SBATCH --job-name=legal-lora
 #SBATCH --partition=rtx
-#SBATCH --qos=general
 #SBATCH --gres=gpu:2g.48gb:1
 #SBATCH --cpus-per-task=12
 #SBATCH --mem=64G
-#SBATCH --time=12:00:00
+#SBATCH --time=08:00:00
 #SBATCH --signal=B:USR1@600
 #SBATCH --requeue
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --error=logs/%x-%j.err
-# NOTE: --time must be <= your QOS limit (course = 4 h, rfphd = 5 d, faculty = 3 d, paid = 7 d). The script reads
+# NOTE: --time must be <= your QOS limit (course = 36 h, general = 12 h). On msai-ai-dl there is also a GrpWall of
+#       30 h of job wall time PER MONTH (no decay, resets monthly): a job whose --time exceeds what is left of it sits
+#       pending as AssocGrpWallLimit. Once that is used up, submit with --account=general. The script reads
 #       the real limit from Slurm, so just change the line above - nothing else needs to match.
+# Never overwrite this file in place while a job is running it: bash reads scripts lazily, so a running job then
+# executes a mix of old and new bytes. Upload to job.sh.new and `mv` it over (a rename keeps the old copy readable).
 
 set -uo pipefail
 
 # ------------------------------ settings (override with --export) ------------------------------------
-RUN_NAME="${RUN_NAME:-legal-lora-vl-4b}"
+RUN_NAME="${RUN_NAME:-legal-lora-vl-4b-v2-e2}"           # give each NEW run its own name: an existing one resumes
 MODEL="${MODEL:-${SCRATCH:-/scratch/$USER}/models/Qwen3-VL-4B-Instruct}"     # base model folder
 EPOCHS="${EPOCHS:-2}"
 LR="${LR:-1e-4}"
 BATCH="${BATCH:-4}"                                   # micro batch (4 is rock-solid on 48GB MIG slice)
 ACCUM="${ACCUM:-4}"                                   # effective batch = BATCH*ACCUM = 16
 MAXLEN="${MAXLEN:-4096}"
+TRAIN_FILE="${TRAIN_FILE:-data/v2/train.jsonl}"             # cleaned v2 data (build_dataset_v2.py); old: data/train.jsonl
+VAL_FILE="${VAL_FILE:-data/v2/val.jsonl}"                   # early stopping only; never the test set
+EVAL_SAMPLES="${EVAL_SAMPLES:-400}"                          # random val subset used for eval loss
 CKPT_EVERY="${CKPT_EVERY:-200}"                       # optimizer steps between checkpoint + eval
 LORA_R="${LORA_R:-32}"
 MARGIN_MIN="${MARGIN_MIN:-12}"                        # stop this many minutes before wall-time
@@ -94,14 +100,17 @@ echo "wall-time ${WALL_MIN} min -> training budget ${BUDGET_MIN} min"
 # ------------------------------ train (in background so we can forward Slurm's USR1/TERM) ------------
 python3 train.py \
   --model "$MODEL" \
-  --train data/train.jsonl --val data/val.jsonl \
+  --train "$TRAIN_FILE" --val "$VAL_FILE" --eval-samples "$EVAL_SAMPLES" \
   --out "$OUT" --sync-dir "$SYNC" \
   --epochs "$EPOCHS" --lr "$LR" --batch-size "$BATCH" --grad-accum "$ACCUM" \
   --max-len "$MAXLEN" --ckpt-every "$CKPT_EVERY" --lora-r "$LORA_R" --lora-alpha $(( LORA_R * 2 )) \
   --time-budget-min "$BUDGET_MIN" &
 PY=$!
 trap 'echo "[job] USR1 from Slurm (wall-time almost up) -> asking trainer to checkpoint"; kill -USR1 $PY 2>/dev/null' USR1
-trap 'echo "[job] TERM -> asking trainer to checkpoint"; kill -USR1 $PY 2>/dev/null' TERM
+GOT_TERM=0
+# TERM = scancel or pre-emption. Pre-empted jobs are requeued by Slurm itself (PreemptMode=REQUEUE + --requeue),
+# so this script must NOT also resubmit, or two copies would train into the same folder.
+trap 'GOT_TERM=1; echo "[job] TERM (scancel or pre-emption) -> asking trainer to checkpoint"; kill -USR1 $PY 2>/dev/null' TERM
 
 RC=0
 wait "$PY"; RC=$?
@@ -120,15 +129,22 @@ EOF
 echo "progress.json status: $STATUS"
 cp -f "$OUT/progress.json" "$SYNC/progress.json" 2>/dev/null || true
 
-if [ "$RC" -eq 0 ] && [[ "$STATUS" == paused_* ]]; then
+if [ "$GOT_TERM" -eq 1 ]; then
+  echo "Stopped by TERM: not resubmitting. If this was pre-emption, Slurm requeues this job and it resumes from the checkpoint;"
+  echo "if it was scancel, run 'sbatch job.sh' to continue."
+elif [ "$RC" -eq 0 ] && { [ "$STATUS" == "paused_time_budget" ] || [ "$STATUS" == "paused_signal_usr1" ]; }; then
   if [ "$CHAIN_COUNT" -lt "$MAX_CHAIN" ]; then
     NEXT=$(( CHAIN_COUNT + 1 ))
     echo "Not finished -> submitting continuation job (chain #$NEXT of $MAX_CHAIN)"
-    sbatch --export=ALL,CHAIN_COUNT="$NEXT",RUN_NAME="$RUN_NAME",MODEL="$MODEL",EPOCHS="$EPOCHS",LR="$LR",BATCH="$BATCH",ACCUM="$ACCUM",MAXLEN="$MAXLEN",CKPT_EVERY="$CKPT_EVERY",LORA_R="$LORA_R" \
+    # Stay on the same account: without this the continuation falls back to the default account (msai-ai-dl),
+    # whose 30 h monthly GrpWall can leave it pending for weeks.
+    sbatch ${SLURM_JOB_ACCOUNT:+--account="$SLURM_JOB_ACCOUNT"} --export=ALL,CHAIN_COUNT="$NEXT",MARGIN_MIN="$MARGIN_MIN",RUN_NAME="$RUN_NAME",MODEL="$MODEL",EPOCHS="$EPOCHS",LR="$LR",BATCH="$BATCH",ACCUM="$ACCUM",MAXLEN="$MAXLEN",CKPT_EVERY="$CKPT_EVERY",LORA_R="$LORA_R",TRAIN_FILE="$TRAIN_FILE",VAL_FILE="$VAL_FILE",EVAL_SAMPLES="$EVAL_SAMPLES" \
            "$SUBMIT_DIR/job.sh"
   else
     echo "Reached MAX_CHAIN=$MAX_CHAIN. Run 'sbatch job.sh' again to continue (it resumes automatically)."
   fi
+elif [[ "$STATUS" == paused_* ]]; then
+  echo "Stopped by $STATUS (scancel or pre-emption): not resubmitting. Run 'sbatch job.sh' to continue from the checkpoint."
 elif [ "$STATUS" == "completed" ]; then
   echo "TRAINING COMPLETE. Final adapter: $SYNC/final_adapter"
 else

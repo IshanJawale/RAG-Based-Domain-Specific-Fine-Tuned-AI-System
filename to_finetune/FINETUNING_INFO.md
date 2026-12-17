@@ -276,6 +276,8 @@ $$\text{Citation F1} = \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text
 
 ## 8. Master Benchmark & Evaluation Results
 
+> **Superseded:** sections 7–9 describe the first adapters, trained on the uncleaned data. That benchmark shared 13 questions with the training data. See **section 10** for the v2 data, the hyperparameter sweep and the current results.
+
 All models were evaluated on the **100 strictly unseen held-out Indian Legal test questions** (`to_finetune/data/val.jsonl`) on compute node `cn02` (NVIDIA RTX PRO 6000 48 GB GPU slice, bf16 precision):
 
 ### 8.1 Primary Accuracy & Legal Specialization Table
@@ -328,4 +330,68 @@ All models were evaluated on the **100 strictly unseen held-out Indian Legal tes
 5. **Hardware Feasibility & Sovereign Deployment**:
    * Evaluated 100% on-premise on HPC node `cn02` with native bfloat16 precision.
    * Under 4-bit NF4 quantization on consumer hardware, the models comfortably run within **<6 GB VRAM**, making domain-adapted legal intelligence fully accessible on standard 8 GB laptop GPUs.
+
+---
+
+## 10. v2 Data, Hyperparameter Sweep and Current Results (December 2026)
+
+### 10.1 What changed
+- **Data:** `data/v2/`, built by `build_dataset_v2.py` (deterministic, seed 42): 36,675 train / 997 val / 603 test pairs. Sources:
+  - the cleaned v3 data: truncated answers, leaked generator notes and duplicates removed;
+  - GSMS-B BNS/BNSS/BSA QA;
+  - retrieval-grounded examples in the same prompt format the app uses (`src.generation.build_prompt`), about 15% of them abstentions.
+- **Fair test:** 82 of the 603 test questions also appear in the *old* train/val files. The old adapters saw them during training, so results are also reported on the remaining **521 clean questions**.
+- **Selection rule:** hyperparameters are picked on validation loss: the same 400 val rows for every run, seed 42. The test set is used only for the final comparison.
+
+### 10.2 Training runs (Plaksha HPC, one 48 GB RTX PRO 6000 slice each)
+
+| Run | Size | Epochs | LR | Rank | Steps | Wall time | Val loss ↓ |
+|---|---|---|---|---|---|---|---|
+| `legal-lora-vl-4b-v2` | 4B | 1 | 1e-4 | 32 | 2,293 | 3 h 08 m | 0.8758 |
+| `legal-lora-vl-4b-v2-lr5e-5` | 4B | 1 | 5e-5 | 32 | 2,293 | 3 h 07 m | 0.8856 |
+| `legal-lora-vl-4b-v2-lr2e-4` | 4B | 1 | 2e-4 | 32 | 2,293 | 3 h 07 m | 0.8817 |
+| `legal-lora-vl-4b-v2-r64` | 4B | 1 | 1e-4 | 64 | 2,293 | 3 h 13 m | 0.8741 |
+| `legal-lora-vl-4b-v2-e2` | 4B | 2 | 1e-4 | 32 | 4,586 | 6 h 11 m | **0.8644** |
+| `legal-lora-vl-8b-v2` | 8B | 1 | 1e-4 | 32 | 2,293 | 4 h 28 m | 0.8340 |
+| `legal-lora-vl-8b-v2-lr2e-4` | 8B | 1 | 2e-4 | 32 | 2,293 | 4 h 24 m | 0.8389 |
+| `legal-lora-vl-8b-v2-e2` | 8B | 2 | 1e-4 | 32 | 4,586 | 8 h 44 m | **0.8337** |
+
+All runs use an effective batch of 16, 4,096-token sequences, RS-LoRA with alpha = 2r, and a cosine schedule with 3% warmup.
+
+### 10.3 Test results (521 clean questions; greedy decoding, 768 new tokens, bf16)
+
+| Model | PPL ↓ | ROUGE-1 ↑ | ROUGE-2 ↑ | ROUGE-L ↑ | BLEU-4 ↑ | Citation recall ↑ | Citation F1 ↑ |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 4B base | 4.10 | 33.56% | 16.52% | 21.71% | 10.85 | 69.78% | 55.76% |
+| 8B base | 3.90 | 34.73% | 16.16% | 21.36% | 10.44 | 70.04% | 56.73% |
+| 4B old data, 2 ep (best old) | 2.30 | 41.66% | 23.11% | 27.99% | 19.77 | 60.02% | 59.66% |
+| 8B old data, 2 ep | 2.21 | 39.60% | 21.64% | 26.36% | 17.63 | 64.64% | 64.30% |
+| 4B v2, 1 ep, lr 1e-4, r32 | 2.02 | 68.23% | 52.38% | 58.15% | 40.33 | 81.73% | 82.33% |
+| **4B v2, 2 ep** | 2.00 | 68.93% | 52.89% | 58.36% | 41.01 | 80.74% | 81.10% |
+| 8B v2, 1 ep, lr 1e-4 | 1.96 | 67.77% | 52.39% | 58.15% | 39.97 | 80.79% | 81.25% |
+| 8B v2, 2 ep | 1.94 | 68.84% | 53.01% | 58.49% | 40.90 | 80.66% | 81.37% |
+
+Perplexity is computed over all 603 questions. The full table (all 14 models, the 82 leaked questions, and each source) are in `results/eval_v2_full/`. Every model's answers are on the HPC in `~/to_finetune_v2/eval_v2_full/predictions/`, and `rescore_predictions.py` recomputes these numbers from them.
+
+### 10.4 Takeaways
+1. **The data, not the hyperparameters, made the difference.** Every v2 run more than doubles ROUGE-L over its base (about 21.5% -> 58%) and over the old adapters (about 27%).
+2. **The old adapters' regressions are gone.** On the old benchmark, fine-tuning *lowered* citation recall (4B 81.1% -> 78.3%, 8B 80.2% -> 74.5%) and the 8B's citation F1 (76.2% -> 74.6%). On the v2 test, the old adapters also drop below base on citation recall (about 60% vs 70%). The v2 adapters beat base on both: recall about 81% vs 70%, F1 about 81% vs 56%.
+3. **The hyperparameter differences are noise.** A paired bootstrap on clean ROUGE-L gives these differences with 95% intervals:
+
+   | Comparison | ROUGE-L difference | 95% interval |
+   |---|---|---|
+   | 8B vs 4B, both 2 epochs | +0.13 | [-0.37, +0.61] |
+   | 4B, 2 epochs vs 1 epoch | +0.21 | [-0.27, +0.68] |
+   | 8B, 2 epochs vs 1 epoch | +0.35 | [-0.18, +0.88] |
+   | 4B, lr 1e-4 vs 5e-5 | +0.39 | [-0.01, +0.79] |
+
+   Validation loss ranks lr 1e-4 above 5e-5 and 2e-4, and 2 epochs above 1 for the 4B.
+4. **Recommendation:** the **4B v2, 2-epoch** model. It ties the 8B on every test metric while using 13.3 GB instead of 21.5 GB in bf16. For the 8B, one epoch at lr 1e-4 is as good as two.
+5. **Where base still leads, and why:**
+   - **Citation recall on open-ended `v3` questions:** 72.4% for base vs 69.6% for fine-tuned. Base names many provisions, so its precision is low; citation F1 there is 60.0% vs 71.0%.
+   - **Legal-terminology density:** 1.71% vs 0.80%. The references score 0.86%. Base answers run long (459 words on average vs 311 in the references; 52% hit the length cap), so the fine-tuned models are closer to the references.
+6. **Per source:** ROUGE-L rises on every source:
+   - `gsms`: 5 -> 45;
+   - `v3`: 19 -> 31, about level with the old adapters, which trained on v3-style data;
+   - `grounded`: 33 -> 95. This mostly reflects its fixed answer template.
 
