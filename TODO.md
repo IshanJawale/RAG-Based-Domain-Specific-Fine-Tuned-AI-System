@@ -43,6 +43,23 @@ Open work after the v2 fine-tuning sweep (December 2026). Results and the reason
 - [ ] **The `grounded` score (about 95 ROUGE-L) mostly measures answer format.** Add a faithfulness check, for example
   whether every cited section appears in the supplied evidence, to measure grounding itself.
 
+## Web UI (`app/server.py`, `app/web/`)
+
+- [ ] **Redesign: see [UI_UPGRADE.md](UI_UPGRADE.md).** Rebuild the front end in TypeScript (React + Vite), bring back
+  the landing page and give the app a real visual
+  identity (logo, palette, sans-serif for interface text), then the chat, sidebar and polish items listed there.
+
+- [ ] **Test drafting end to end with a real model.** Ask for a document through the real pipeline (`agent_answer`),
+  then check the document's preview, its fill-in form and the download. So far this path has only been exercised with
+  the fake backend (`SEVA_FAKE_BACKEND=1`), which calls the same `generate_legal_document`.
+- [ ] Try the **HPC model** and the **Cloudflare/ngrok tunnels** from the new UI. Only plain local answers and the LAN
+  link have been tested.
+- [ ] **Switching chats while an answer streams:** the answer finishes in the background, but reopening that chat
+  before it finishes shows only the question.
+- [ ] A few pipeline strings in `src/pipeline.py` still say "in the sidebar". Settings is now a drawer.
+- [ ] Failed-login throttling is global (10 per minute, for all visitors), so a stranger guessing the password can
+  lock out everyone else for a minute.
+
 ## Retrieval (from the README's known limitations)
 
 - [ ] Index the **CPC First Schedule** (Orders and Rules, for example Order VII Rule 11).

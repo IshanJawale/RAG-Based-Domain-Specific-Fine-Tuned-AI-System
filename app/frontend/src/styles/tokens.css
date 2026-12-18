@@ -1,0 +1,31 @@
+:root {
+  color-scheme: dark;
+
+  /* Colour (UI_DESIGN.md). Every text pair is at least 4.5:1 on its background. */
+  --void: #050506;
+  --night: #0e0f12;
+  --panel: #16181d;
+  --panel-2: #1c1f26;
+  --line: #262a33;
+  --line-2: #3a4050;
+  --snow: #f4f6fa;
+  --haze: #8c93a1;
+  --signal: #4da3ff;
+  --signal-2: #8fd0ff;
+  --rec: #ff3b30;
+  --blank: #f2c14e;
+  --danger: #ff7a70;
+  --ok: #5fd39a;
+  --hero-wash: radial-gradient(120% 90% at 50% 8%, #1d4ed8 0%, #0a1e6b 42%, #050506 82%);
+
+  /* Type */
+  --font-display: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+  --font-ui: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Shape */
+  --r-control: 4px;
+  --r-card: 10px;
+  --glow: 0 0 24px rgb(77 163 255 / 0.45);
+  --glow-strong: 0 0 36px rgb(77 163 255 / 0.75), 0 0 8px rgb(143 208 255 / 0.6);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

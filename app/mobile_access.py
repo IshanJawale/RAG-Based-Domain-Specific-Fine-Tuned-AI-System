@@ -1,8 +1,9 @@
 """
 mobile_access.py — open the app on a phone, with this laptop as the backend.
 
-When the server starts, a public tunnel is opened to the Streamlit port and its link is printed in the
-terminal with a QR code; the app shows the same QR codes under "Open on your phone".
+server.py calls `open_tunnel(port)` once at start. It opens a public tunnel to the app's port and prints
+the link in the terminal with a QR code; the app's "Phone access" panel shows the same QR codes
+(`phone_links`).
 
 Links, in the order they are tried:
   1. Cloudflare quick tunnel (cloudflared): no account and no warning page. Used when cloudflared is
@@ -16,14 +17,13 @@ Links, in the order they are tried:
 .env settings (all optional):
     TUNNEL            "cloudflare", "ngrok" or "none" to force one (default: the first that works)
     NGROK_AUTHTOKEN   free token from https://dashboard.ngrok.com/get-started/your-authtoken
-    APP_PASSWORD      visitors from other devices must enter it before using the app
+    APP_PASSWORD      visitors from other devices must enter it before using the app (enforced by server.py)
     MOBILE_ACCESS=0   no tunnel and no QR code
-
-Streamlit runs app.py only when a browser connects; `streamlit run` opens one on the laptop, so the
-QR code appears a few seconds after start (with --server.headless true, after the first visit).
+    CLOUDFLARED_PATH  path to cloudflared if it is not on PATH
 """
 
 import atexit
+import base64
 import io
 import os
 import re
@@ -34,17 +34,15 @@ import threading
 import time
 from pathlib import Path
 
-import streamlit as st
-
 ROOT = Path(__file__).resolve().parent.parent
 HOTSPOT_IP = "192.168.137.1"  # Windows Mobile hotspot always gives the laptop this address
 
 
-def _port() -> int:
-    return st.get_option("server.port") or 8501
+def enabled() -> bool:
+    return os.getenv("MOBILE_ACCESS", "1") != "0"
 
 
-def local_urls() -> list[dict]:
+def local_urls(port: int) -> list[dict]:
     """Addresses a phone on the same network (or the laptop's hotspot) can use. Re-read on every call,
     so turning the hotspot on after start still shows up in the app."""
     ips = set()
@@ -59,7 +57,7 @@ def local_urls() -> list[dict]:
     except OSError:
         pass
     ips = sorted((ip for ip in ips if not ip.startswith(("127.", "169.254."))), key=lambda ip: ip != HOTSPOT_IP)
-    return [{"url": f"http://{ip}:{_port()}",
+    return [{"url": f"http://{ip}:{port}",
              "label": "Laptop hotspot" if ip == HOTSPOT_IP else f"Same Wi-Fi ({ip})",
              "kind": "phone joined to the laptop's Mobile hotspot" if ip == HOTSPOT_IP else "phone on the same Wi-Fi as this laptop"}
             for ip in ips]
@@ -128,29 +126,48 @@ TUNNELS = {
 }
 
 
-@st.cache_resource(show_spinner=False)
-def tunnel() -> dict | None:
-    """Open one public tunnel per server process and print the QR codes. Returns {"url", "label", "kind"} or None."""
-    if os.getenv("MOBILE_ACCESS", "1") == "0":
-        return None
-    forced = os.getenv("TUNNEL", "").lower()
-    order = [] if forced == "none" else ([forced] if forced in TUNNELS else list(TUNNELS))
-    info = None
-    for name in order:
-        start, kind = TUNNELS[name]
-        try:
-            info = {"url": start(_port()), "label": f"Internet ({name})", "kind": kind}
-            break
-        except Exception as e:
-            print(f"[Phone access] {name}: {str(e).splitlines()[0][:200]}", flush=True)
-    links = ([info] if info else []) + local_urls()
-    if links:
-        _print_qr(links[0])
-        for other in links[1:]:
-            print(f"  Also: {other['url']}  ({other['kind']})", flush=True)
-    if not info:
-        print("[Phone access] No public tunnel: phones must be on the same Wi-Fi or the laptop's hotspot.", flush=True)
-    return info
+_tunnel_lock = threading.Lock()
+_tunnel_state: dict = {"done": False, "info": None}
+
+
+def open_tunnel(port: int) -> dict | None:
+    """Open one public tunnel per server process and print the QR codes. Returns {"url", "label", "kind"} or None.
+    Blocks up to ~45 s while the tunnel connects: call it from a background thread."""
+    with _tunnel_lock:
+        if _tunnel_state["done"]:
+            return _tunnel_state["info"]
+        info = None
+        if enabled():
+            forced = os.getenv("TUNNEL", "").lower()
+            order = [] if forced == "none" else ([forced] if forced in TUNNELS else list(TUNNELS))
+            for name in order:
+                start, kind = TUNNELS[name]
+                try:
+                    info = {"url": start(port), "label": f"Internet ({name})", "kind": kind}
+                    break
+                except Exception as e:
+                    print(f"[Phone access] {name}: {str(e).splitlines()[0][:200]}", flush=True)
+            links = ([info] if info else []) + local_urls(port)
+            if links:
+                _print_qr(links[0])
+                for other in links[1:]:
+                    print(f"  Also: {other['url']}  ({other['kind']})", flush=True)
+            if not info:
+                print("[Phone access] No public tunnel: phones must be on the same Wi-Fi or the laptop's hotspot.", flush=True)
+        _tunnel_state.update(done=True, info=info)
+        return info
+
+
+def tunnel_pending() -> bool:
+    return enabled() and not _tunnel_state["done"]
+
+
+def phone_links(port: int) -> list[dict]:
+    """Links for the Phone access panel: the tunnel (once it is up) and every local address, each with a QR code."""
+    if not enabled():
+        return []
+    links = ([_tunnel_state["info"]] if _tunnel_state["info"] else []) + local_urls(port)
+    return [{**link, "qr": qr_png_data_url(link["url"])} for link in links]
 
 
 # ----------------------------------------------------------------------
@@ -162,6 +179,13 @@ def _qr(url: str):
     qr.add_data(url)
     qr.make(fit=True)
     return qr
+
+
+def qr_png_data_url(url: str) -> str:
+    """PNG data URL of the QR code for `url`, ready for an <img src>."""
+    buf = io.BytesIO()
+    _qr(url).make_image(fill_color="black", back_color="white").save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
 def _print_qr(link: dict) -> None:
@@ -177,49 +201,3 @@ def _print_qr(link: dict) -> None:
         print(header + art + "\n", flush=True)
     except UnicodeEncodeError:
         print(header + "\n".join("".join("  " if c else "##" for c in r) for r in rows) + "\n", flush=True)
-
-
-# ----------------------------------------------------------------------
-# In-app pieces
-# ----------------------------------------------------------------------
-def _is_local_request() -> bool:
-    host = (st.context.headers.get("Host") or "").split(":")[0]
-    return host in ("localhost", "127.0.0.1", "[::1]")
-
-
-def require_password() -> None:
-    """Ask visitors (not the laptop itself) for APP_PASSWORD, when one is set."""
-    password = os.getenv("APP_PASSWORD")
-    if not password or _is_local_request() or st.session_state.get("password_ok"):
-        return
-    with st.container(horizontal_alignment="center"):
-        st.space("large")
-        st.subheader(":material/lock: SEVA AI")
-        with st.form("password_form", border=True, width=360):
-            entered = st.text_input("Password", type="password")
-            if st.form_submit_button("Open", type="primary", width="stretch"):
-                if entered == password:
-                    st.session_state.password_ok = True
-                    st.rerun()
-                st.error("Wrong password.")
-    st.stop()
-
-
-def render_phone_qr(expanded: bool = False) -> None:
-    """'Open on your phone' panel: a QR code per link, for visitors to scan off the laptop screen."""
-    if os.getenv("MOBILE_ACCESS", "1") == "0":
-        return
-    public = tunnel()
-    links = ([public] if public else []) + local_urls()
-    if not links:
-        return
-    with st.expander("Open on your phone", icon=":material/smartphone:", expanded=expanded):
-        labels = [link["label"] for link in links]
-        pick = st.segmented_control("Link", labels, default=labels[0], label_visibility="collapsed",
-                                    key="phone_link") if len(links) > 1 else labels[0]
-        link = links[labels.index(pick)] if pick in labels else links[0]
-        buf = io.BytesIO()
-        _qr(link["url"]).make_image(fill_color="black", back_color="white").save(buf, format="PNG")
-        st.image(buf.getvalue(), width=200)
-        st.markdown(f"[{link['url']}]({link['url']})")
-        st.caption(f"Scan with a phone camera ({link['kind']}).")
