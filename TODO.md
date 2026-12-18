@@ -45,6 +45,10 @@ Open work after the v2 fine-tuning sweep (December 2026). Results and the reason
 
 ## Web UI (`app/server.py`, `app/web/`)
 
+- [ ] **Redesign: see [UI_UPGRADE.md](UI_UPGRADE.md).** Rebuild the front end in TypeScript (React + Vite), bring back
+  the landing page and give the app a real visual
+  identity (logo, palette, sans-serif for interface text), then the chat, sidebar and polish items listed there.
+
 - [ ] **Test drafting end to end with a real model.** Ask for a document through the real pipeline (`agent_answer`),
   then check the document's preview, its fill-in form and the download. So far this path has only been exercised with
   the fake backend (`SEVA_FAKE_BACKEND=1`), which calls the same `generate_legal_document`.

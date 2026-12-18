@@ -272,7 +272,7 @@ python -c "import lancedb; db = lancedb.connect('data/lancedb'); print({t: db.op
 python app/server.py
 ```
 
-Open <http://localhost:8501> (the browser opens by itself; `--no-browser` stops that, `--port 8502` changes the port). The server is a small Starlette app with a plain HTML, CSS and JavaScript page in `app/web/`: no build step, and it works offline (the fonts, Markdown renderer and sanitiser are bundled). The search index loads in the background, and the page says so until it is ready. In the chat:
+Open <http://localhost:8501> (the browser opens by itself; `--no-browser` stops that, `--port 8502` changes the port). The server is a small Starlette app that serves a React page (TypeScript, built with Vite) from `app/web/dist/`. The built page is committed, so you only need Node.js to change the front end; it works offline (fonts and libraries are bundled). `/` is the landing page and `/legal` is the assistant. The search index loads in the background, and the page says so until it is ready. In the chat:
 
 - **Sidebar:** new chat, recent chats grouped by day (saved to `app/chat_history/legal.json`), a per-chat menu to rename or delete, and **Clear all chats**. The domain switcher lists Legal; Medicine, Engineering and Finance are placeholders. Under the chat title, the download icon exports the chat as Markdown.
 - **Answers** stream as they are generated (local and Gemini models; the HPC server returns its answer in one piece), with the research steps listed first. On a wide screen the retrieved authorities sit in a margin beside the answer, numbered in rank order; click one for its excerpt. On a phone they fold into an **Authorities** disclosure under the answer.
@@ -285,7 +285,23 @@ Open <http://localhost:8501> (the browser opens by itself; `--no-browser` stops 
 
 The first answer with a local model, or after switching models, waits 3-5 seconds while llama-server loads it onto the GPU. One answer is produced at a time; a second request waits for the first.
 
-The first answer with a local model, or after switching models, waits 3-5 seconds while llama-server loads it onto the GPU.
+#### Changing the front end
+
+The source is in `app/frontend/` (React 19, TypeScript, Vite; Node.js 20 or newer). The server only ever serves the built files in `app/web/dist/`, so rebuild after a change and commit the result:
+
+```bash
+npm --prefix app/frontend ci          # once
+npm --prefix app/frontend run build   # writes app/web/dist/
+```
+
+For development, run the server and the Vite dev server (hot reload, `/api` is proxied to the server on port 8510 by default; set `SEVA_API` to use another):
+
+```bash
+python app/server.py --no-browser --port 8510
+npm --prefix app/frontend run dev     # http://localhost:5173
+```
+
+Checks: `npm --prefix app/frontend run check` (types, ESLint, Prettier), `npm --prefix app/frontend test` (unit tests) and `npm --prefix app/frontend run e2e` (Playwright against a fake backend: canned answers, no models, chats in a temporary folder; uses the Microsoft Edge that ships with Windows, or change `channel` in `playwright.config.ts`). To try the page without the models: `SEVA_FAKE_BACKEND=1 TUNNEL=none python app/server.py --port 8510`.
 
 ### Using it from a phone
 
@@ -467,7 +483,8 @@ Not uploaded (re-downloadable or scratch): `finetuning_data/` (the public Indian
 | Path | What it is |
 |---|---|
 | `app/server.py` | Web app server (Starlette): chat, streaming answers, documents, phone access |
-| `app/web/` | The page: `index.html`, `css/`, `js/` modules, bundled fonts and Markdown libraries in `fonts/` and `vendor/` |
+| `app/frontend/` | Front-end source (React, TypeScript, Vite): landing page, assistant, tests |
+| `app/web/dist/` | The built front end that the server serves (committed; rebuild with `npm --prefix app/frontend run build`) |
 | `app/chat_store.py` | Chat history persistence |
 | `app/mobile_access.py` | Phone access: tunnel, local links, terminal QR code |
 | `src/pipeline.py` | Shared pipeline: routing, retrieval, evidence decision, answer (used by the app and CLI) |

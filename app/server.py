@@ -1,5 +1,5 @@
 """
-server.py - SEVA AI web app: a Starlette API plus the static frontend in app/web/.
+server.py - SEVA AI web app: a Starlette API plus the built front end in app/web/dist/ (source in app/frontend/).
 
 Run from anywhere:
     python app/server.py [--port 8501] [--host 0.0.0.0] [--no-browser]
@@ -29,7 +29,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-WEB_DIR = ROOT / "app" / "web"
+WEB_DIR = ROOT / "app" / "web" / "dist"  # built by `npm --prefix app/frontend run build` (committed)
 DOCS_ROOT = (ROOT / "generated_documents").resolve()
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "app"))
@@ -780,9 +780,17 @@ def seed_fake_history() -> None:
 class WebFiles(StaticFiles):
     async def get_response(self, path, scope):
         resp = await super().get_response(path, scope)
-        long_lived = path.startswith(("fonts/", "vendor/"))
+        long_lived = path.startswith("assets/")  # Vite names these by content hash
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable" if long_lived else "no-cache"
         return resp
+
+
+async def spa_index(request: Request):
+    """The single-page app: /legal and /legal/<chat id> are routed in the browser, so refresh needs index.html."""
+    index = WEB_DIR / "index.html"
+    if not index.is_file():
+        return JSONResponse({"error": "The web page is not built. Run: npm --prefix app/frontend ci && npm --prefix app/frontend run build"}, status_code=503)
+    return FileResponse(index, media_type="text/html", headers={"Cache-Control": "no-cache"})
 
 
 async def on_api_error(request: Request, exc: ApiError):
@@ -811,7 +819,9 @@ routes = [
     Route("/api/chats/{chat_id}/messages/{idx}/document", api(api_document_download)),
     Route("/api/chats/{chat_id}/messages/{idx}/document/preview", api(api_document_preview)),
     Route("/api/chats/{chat_id}/messages/{idx}/document/fill", api(api_document_fill), methods=["POST"]),
-    Mount("/", WebFiles(directory=WEB_DIR, html=True), name="web"),
+    Route("/legal", spa_index),
+    Route("/legal/{rest:path}", spa_index),
+    Mount("/", WebFiles(directory=WEB_DIR, html=True, check_dir=False), name="web"),
 ]
 app = Starlette(routes=routes, exception_handlers={ApiError: on_api_error}, lifespan=lifespan)
 app.add_middleware(Guard)

@@ -115,6 +115,15 @@ if [ "$WITH_HF_WEIGHTS" = 1 ]; then
   "$HF" download Qwen/Qwen3-VL-8B-Instruct --local-dir Models/Qwen3-VL-8B-Instruct
 fi
 
+# ---------------------------------------------------------------- Front end
+# app/web/dist/ is committed, so this only matters after editing app/frontend/.
+step "Front end (app/frontend -> app/web/dist)"
+if command -v npm >/dev/null 2>&1; then
+  npm --prefix app/frontend ci && npm --prefix app/frontend run build
+else
+  echo "Node.js not found: using the prebuilt app/web/dist (install Node 20+ only to change the front end)."
+fi
+
 # ---------------------------------------------------------------- Checks
 step "Checks"
 if [ -d data/lancedb ]; then
