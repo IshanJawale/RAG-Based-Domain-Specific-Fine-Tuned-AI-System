@@ -22,7 +22,12 @@ export function PhoneSection({ phone }: { phone: Phone | undefined }) {
   const link = phone?.links[picked] ?? phone?.links[0];
   if (!phone?.enabled || !link) return null;
   return (
-    <section ref={ref} id="phone" className="scene phone-scene-wrap" aria-labelledby="phone-title">
+    <section
+      ref={ref}
+      id="phone"
+      className="scene phone-scene-wrap wash"
+      aria-labelledby="phone-title"
+    >
       <div className="phone-scene">
         <div className="phone-scene__copy">
           <p className="hud-label">Same page, your phone</p>
@@ -66,7 +71,7 @@ export function PhoneSection({ phone }: { phone: Phone | undefined }) {
 
 export function Footer() {
   return (
-    <footer className="lfoot">
+    <footer className="lfoot wash">
       <div className="lfoot__word outline-word" aria-hidden="true">
         SEVA
       </div>
@@ -74,8 +79,8 @@ export function Footer() {
         <div>
           <h2 className="hud-label">SEVA AI</h2>
           <p>
-            Domain-adapted AI on your own hardware. Legal is live; medicine, engineering and finance
-            are next.
+            Domain-adapted AI on your own hardware: one pipeline, one fine-tuned model per field.
+            Legal is live; medicine, engineering and finance are next.
           </p>
           <Link to="/legal" className="cta cta--small">
             Open the legal assistant

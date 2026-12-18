@@ -54,16 +54,19 @@ export function Benchmarks() {
   });
 
   return (
-    <section ref={ref} id="benchmarks" className="scene bm" aria-labelledby="bm-title">
+    <section ref={ref} id="benchmarks" className="scene bm wash" aria-labelledby="bm-title">
       <div className="bm__head">
-        <p className="hud-label">521 clean test questions &middot; higher is better</p>
+        <p className="hud-label">
+          Legal domain &middot; 521 clean test questions &middot; higher is better
+        </p>
         <h2 id="bm-title" className="display">
           Benchmarks
         </h2>
         <p>
-          ROUGE-L measures how closely an answer matches the reference answer; citation F1 measures
-          whether it cites the right provisions. Fine-tuning on 36.7K Q&amp;A pairs more than
-          doubled the first and moved the second from 56 to 81.
+          Results for the Legal domain, the first to be fine-tuned. ROUGE-L measures how closely an
+          answer matches the reference answer; citation F1 measures whether it cites the right
+          provisions. Fine-tuning on 36.7K Q&amp;A pairs more than doubled the first and moved the
+          second from 56 to 81. Other domains will be reported the same way.
         </p>
       </div>
 

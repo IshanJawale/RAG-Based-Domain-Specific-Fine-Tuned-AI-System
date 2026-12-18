@@ -61,6 +61,8 @@ export function Viewfinder() {
     if (!track || !ruler || !tc || !count) return undefined;
     root.classList.add('is-pinned');
     const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+    // a pin is never longer than about one and a half screens: the track moves faster than the scroll
+    const length = () => Math.min(dist() * 0.8 + 120, window.innerHeight * 1.35);
     const rulerDist = () => Math.max(0, ruler.scrollWidth - window.innerWidth * 0.5);
 
     gsap.to(track, {
@@ -70,7 +72,7 @@ export function Viewfinder() {
         id: 'how',
         trigger: root,
         start: 'top top',
-        end: () => `+=${dist() * 1.15 + 200}`,
+        end: () => `+=${length()}`,
         pin: true,
         scrub: 0.6,
         invalidateOnRefresh: true,
@@ -101,7 +103,7 @@ export function Viewfinder() {
             00:00:00:00
           </span>
         </span>
-        <span className="hud-label">Pipeline</span>
+        <span className="hud-label">Pipeline &middot; shown with the Legal domain</span>
       </div>
       <div className="vf__stage">
         <div className="vf__track">
@@ -112,7 +114,10 @@ export function Viewfinder() {
               <br />
               is made
             </h2>
-            <p>From 5.68 million passages to five, in about six seconds, on one laptop GPU.</p>
+            <p>
+              Every domain runs the same pipeline. Shown here with Legal: from 5.68 million passages
+              to five, in about six seconds, on one laptop GPU.
+            </p>
           </div>
 
           <Frame n="01" label="Question" className="vf__f1">
@@ -151,7 +156,7 @@ export function Viewfinder() {
               </div>
             </dl>
             <p className="vf__note">
-              A small router decides what to search and whether the web is needed.
+              A small router decides which domain library to search and whether the web is needed.
             </p>
           </Frame>
 
@@ -165,7 +170,8 @@ export function Viewfinder() {
               5,680,000 <span>&rarr;</span> 50
             </p>
             <p className="vf__note">
-              Vector search with BGE-small over Acts, Supreme Court and High Court judgments.
+              Vector search with BGE-small over the domain library: here, Acts, Supreme Court and
+              High Court judgments.
             </p>
           </Frame>
 
@@ -212,7 +218,7 @@ export function Viewfinder() {
             </ul>
           </Frame>
 
-          <Frame n="06" label="Word draft" className="vf__f6">
+          <Frame n="06" label="Documents" className="vf__f6">
             <div className="mock mock--sheet" aria-hidden="true">
               <b>NOTICE UNDER SECTION 80 CPC</b>
               <i />

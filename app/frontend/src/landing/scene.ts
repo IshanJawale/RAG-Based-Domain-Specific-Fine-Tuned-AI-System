@@ -32,14 +32,21 @@ export function useScene<T extends HTMLElement = HTMLElement>(
   return ref;
 }
 
-/** Scroll to a scene by id (pinned scenes live inside pin-spacers, so use the trigger's own start). */
-export function goToScene(id: string): void {
+/**
+ * Scroll to a scene by id. Pinned scenes live inside pin-spacers, so use the trigger's own start when there
+ * is one. Keyboard users land with focus on the scene, and the address bar gets the matching #hash.
+ */
+export function goToScene(id: string, behavior?: ScrollBehavior): void {
   const st = ScrollTrigger.getById(id);
-  if (st) {
-    window.scrollTo({ top: st.start, behavior: 'smooth' });
-    return;
+  const el = document.getElementById(id);
+  const top = st ? st.start : el ? el.getBoundingClientRect().top + window.scrollY : 0;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top, behavior: behavior ?? (reduced ? 'auto' : 'smooth') });
+  if (el) {
+    if (!el.hasAttribute('tabindex')) el.tabIndex = -1;
+    el.focus({ preventScroll: true });
+    history.replaceState(history.state, '', `#${id}`);
   }
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 /** Count a number up on an element's text. Returns the tween. */

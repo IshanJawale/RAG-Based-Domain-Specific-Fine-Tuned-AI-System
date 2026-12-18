@@ -1,0 +1,1122 @@
+/* ---------------------------------------------------------------------------
+   The four domain artworks (landing page backdrops), drawn in SVG, CSS and a little canvas.
+   Rules: animate transform and opacity only, keep every layer in its own element so the browser can
+   move it on the GPU, pause everything while offscreen ([data-run='false']) and make the un-animated
+   base style a good still frame (prefers-reduced-motion removes the animations).
+   --------------------------------------------------------------------------- */
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  container-type: size;
+  isolation: isolate;
+  pointer-events: none;
+  background: #050913;
+}
+
+/* a 16:9 stage that always covers the frame, like background-size: cover; --u is one unit of the
+   1600 x 900 composition, so layers can be sized and placed in composition units */
+.art__stage {
+  --u: calc(max(100cqw, 177.78cqh) / 1600);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 177.78cqh);
+  height: max(100cqh, 56.25cqw);
+  translate: -50% -50%;
+}
+
+/* portrait screens: slide the picture so its focus stays in view */
+@media (max-aspect-ratio: 4/5) {
+  .art__stage {
+    translate: calc(-50% + var(--focus, 0%)) -50%;
+  }
+}
+
+.art__stage > * {
+  position: absolute;
+}
+
+.art__bg,
+.art__canvas {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.art__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(130% 110% at 62% 42%, transparent 52%, rgb(2 5 12 / 0.6) 100%);
+}
+
+.art[data-run='false'] *,
+.art[data-run='false'] *::before,
+.art[data-run='false'] *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art *,
+  .art *::before,
+  .art *::after {
+    animation: none !important;
+  }
+}
+
+/* ============================ LEGAL (blue) ============================ */
+.art--legal .art__bg {
+  background:
+    radial-gradient(60% 55% at 64% 34%, rgb(70 140 255 / 0.55), transparent 72%),
+    radial-gradient(45% 45% at 14% 100%, rgb(24 60 160 / 0.7), transparent 72%),
+    linear-gradient(180deg, #0c1f55 0%, #08153b 52%, #050c26 100%);
+}
+
+.lg-rays {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  transform-origin: 65% 0;
+}
+
+.lg-rays.a {
+  animation: lg-sway 17s ease-in-out infinite alternate;
+}
+
+.lg-rays.b {
+  opacity: 0.55;
+  animation: lg-sway 24s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes lg-sway {
+  from {
+    transform: rotate(-2.6deg) scaleY(1);
+  }
+  to {
+    transform: rotate(2.6deg) scaleY(1.07);
+  }
+}
+
+.lg-temple {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 65% 38%;
+  animation: lg-dolly 32s ease-in-out infinite alternate;
+}
+
+@keyframes lg-dolly {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.lg-edge {
+  stroke: rgb(160 214 255 / 0.75);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.lg-edge--soft {
+  stroke-opacity: 0.35;
+}
+
+.lg-flute {
+  stroke: rgb(225 240 255 / 0.32);
+  stroke-width: 1.4;
+}
+
+.lg-dentil {
+  fill: rgb(160 214 255 / 0.4);
+}
+
+.lg-floor line {
+  stroke: rgb(150 205 255 / 0.2);
+  stroke-width: 1.2;
+}
+
+.lg-pool {
+  animation: lg-breathe 7s ease-in-out infinite alternate;
+}
+
+@keyframes lg-breathe {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.lg-scales {
+  left: calc(var(--u) * 880);
+  top: calc(var(--u) * 170);
+  width: calc(var(--u) * 320);
+  height: calc(var(--u) * 384);
+  filter: drop-shadow(0 0 10px rgb(80 160 255 / 0.85));
+}
+
+.lg-ring {
+  fill: rgb(40 90 210 / 0.12);
+  stroke: rgb(160 214 255 / 0.4);
+  stroke-width: 1.5;
+}
+
+.lg-ring--dash {
+  fill: none;
+  stroke-dasharray: 2 11;
+  transform-origin: 200px 200px;
+  animation: lg-spin 70s linear infinite;
+}
+
+@keyframes lg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lg-line {
+  fill: none;
+  stroke: #e6f3ff;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lg-beam {
+  transform-origin: 200px 92px;
+  animation: lg-balance 8s ease-in-out infinite alternate;
+}
+
+@keyframes lg-balance {
+  from {
+    transform: rotate(-4.5deg);
+  }
+  to {
+    transform: rotate(4.5deg);
+  }
+}
+
+.lg-pan--l {
+  transform-origin: 60px 92px;
+  animation: lg-level 8s ease-in-out infinite alternate;
+}
+
+.lg-pan--r {
+  transform-origin: 340px 92px;
+  animation: lg-level 8s ease-in-out infinite alternate;
+}
+
+@keyframes lg-level {
+  from {
+    transform: rotate(4.5deg);
+  }
+  to {
+    transform: rotate(-4.5deg);
+  }
+}
+
+.lg-page {
+  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  gap: 7%;
+  padding: 9% 9%;
+  border: 1px solid rgb(160 214 255 / 0.45);
+  background: linear-gradient(160deg, rgb(120 175 255 / 0.2), rgb(60 100 200 / 0.07));
+  opacity: var(--a);
+  filter: blur(var(--blur));
+  transform: rotate(var(--r));
+  animation: lg-page 24s ease-in-out infinite alternate;
+  animation-delay: var(--d);
+}
+
+.lg-page i {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(200 225 255 / 0.55);
+}
+
+.lg-page i.short {
+  width: 58%;
+}
+
+@keyframes lg-page {
+  from {
+    transform: translate3d(0, 0, 0) rotate(var(--r));
+  }
+  to {
+    transform: translate3d(calc(var(--u) * 34), calc(var(--u) * -70), 0)
+      rotate(calc(var(--r) + 16deg));
+  }
+}
+
+.lg-text {
+  inset: 0;
+  overflow: hidden;
+}
+
+.lg-text__belt {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 200%;
+  animation: lg-rise 110s linear infinite;
+}
+
+.lg-text__belt span {
+  position: absolute;
+  max-width: 44%;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.lg-text--far {
+  filter: blur(1.4px);
+}
+
+.lg-text--far span {
+  color: rgb(175 210 255 / 0.2);
+}
+
+.lg-text--near {
+  filter: blur(3px);
+}
+
+.lg-text--near .lg-text__belt {
+  animation-duration: 70s;
+}
+
+.lg-text--near span {
+  color: rgb(200 228 255 / 0.17);
+}
+
+@keyframes lg-rise {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+/* ============================ MEDICINE (teal and pulse red) ============================ */
+.art--medicine .art__bg {
+  background:
+    radial-gradient(55% 65% at 72% 46%, rgb(20 190 170 / 0.42), transparent 72%),
+    radial-gradient(40% 40% at 10% 88%, rgb(255 93 108 / 0.26), transparent 72%),
+    linear-gradient(180deg, #06303a 0%, #04222b 55%, #031720 100%);
+}
+
+.md-hex {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: rgb(70 225 200 / 0.16);
+  stroke-width: 1.4;
+  mask-image: radial-gradient(75% 75% at 66% 46%, #000 20%, transparent 100%);
+  animation: md-hex 40s linear infinite;
+}
+
+@keyframes md-hex {
+  to {
+    transform: translate(calc(var(--u) * -102), calc(var(--u) * -58.9));
+  }
+}
+
+.md-beat {
+  left: -8%;
+  top: 56%;
+  width: 52%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgb(255 93 108 / 0.4), transparent 66%);
+  animation: md-beat 1.9s ease-out infinite;
+}
+
+@keyframes md-beat {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.5;
+  }
+  12% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  24% {
+    transform: scale(0.98);
+    opacity: 0.7;
+  }
+  36% {
+    transform: scale(1.06);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(0.88);
+    opacity: 0.5;
+  }
+}
+
+.md-cell {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(var(--blur));
+  animation: md-float var(--dur) ease-in-out infinite alternate;
+  animation-delay: var(--delay);
+}
+
+@keyframes md-float {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(calc(var(--u) * 38), calc(var(--u) * -54), 0) rotate(46deg);
+  }
+}
+
+.md-cell--rbc {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgb(120 14 40 / 0.7) 0 24%,
+    rgb(255 93 108 / 0.62) 46%,
+    rgb(255 93 108 / 0.3) 70%,
+    rgb(255 93 108 / 0) 71%
+  );
+  box-shadow: inset 0 0 14px rgb(255 190 200 / 0.3);
+}
+
+.md-cell--wbc {
+  position: absolute;
+  border: 1px solid rgb(190 255 245 / 0.5);
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgb(255 255 255 / 0.5),
+    rgb(160 245 235 / 0.28) 40%,
+    rgb(45 212 191 / 0.18) 72%
+  );
+}
+
+.md-cell--wbc::before {
+  content: '';
+  position: absolute;
+  inset: 22%;
+  background:
+    radial-gradient(circle at 28% 42%, rgb(30 140 150 / 0.7) 0 27%, transparent 29%),
+    radial-gradient(circle at 68% 34%, rgb(30 140 150 / 0.7) 0 25%, transparent 27%),
+    radial-gradient(circle at 52% 72%, rgb(30 140 150 / 0.7) 0 27%, transparent 29%);
+}
+
+.md-cell--bubble {
+  border: 1px solid rgb(160 255 240 / 0.4);
+  background:
+    radial-gradient(circle at 30% 28%, rgb(255 255 255 / 0.6) 0 5%, transparent 13%),
+    radial-gradient(circle, transparent 58%, rgb(120 255 235 / 0.22) 100%);
+}
+
+.md-mol {
+  width: calc(var(--u) * 230);
+  height: calc(var(--u) * 230);
+  animation: md-spin 70s linear infinite;
+}
+
+.md-mol--a {
+  left: 8%;
+  top: 14%;
+}
+
+.md-mol--b {
+  left: 54%;
+  top: 6%;
+  width: calc(var(--u) * 150);
+  height: calc(var(--u) * 150);
+  animation-duration: 90s;
+  animation-direction: reverse;
+}
+
+.md-mol--c {
+  left: 38%;
+  top: 62%;
+  width: calc(var(--u) * 190);
+  height: calc(var(--u) * 190);
+  animation-duration: 55s;
+}
+
+@keyframes md-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.md-mol__bond line {
+  stroke: rgb(190 255 245 / 0.6);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.md-mol__atom {
+  fill: rgb(45 212 191 / 0.7);
+  stroke: rgb(220 255 250 / 0.7);
+  stroke-width: 1.5;
+}
+
+.md-mol__atom--b {
+  fill: rgb(143 208 255 / 0.7);
+}
+
+.md-mol__atom--hot {
+  fill: rgb(255 93 108 / 0.85);
+}
+
+.md-ecg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.md-ecg__line {
+  stroke: rgb(70 225 200 / 0.3);
+  stroke-width: 2;
+}
+
+.md-ecg__halo {
+  stroke: rgb(70 225 200 / 0.4);
+  stroke-width: 13;
+  stroke-dasharray: 190 810;
+  stroke-dashoffset: -340;
+  animation: md-sweep-halo 5.2s linear infinite;
+}
+
+.md-ecg__head {
+  stroke: #e0fff9;
+  stroke-width: 3.6;
+  stroke-dasharray: 120 880;
+  stroke-dashoffset: -400;
+  animation: md-sweep 5.2s linear infinite;
+}
+
+@keyframes md-sweep {
+  from {
+    stroke-dashoffset: 120;
+  }
+  to {
+    stroke-dashoffset: -880;
+  }
+}
+
+@keyframes md-sweep-halo {
+  from {
+    stroke-dashoffset: 190;
+  }
+  to {
+    stroke-dashoffset: -810;
+  }
+}
+
+/* ============================ ENGINEERING (amber) ============================ */
+.art--engineering .art__bg {
+  background:
+    radial-gradient(55% 60% at 74% 36%, rgb(245 165 36 / 0.3), transparent 72%),
+    radial-gradient(50% 55% at 12% 20%, rgb(150 80 12 / 0.34), transparent 72%),
+    linear-gradient(180deg, #2a1a07 0%, #1b1105 55%, #120c04 100%);
+}
+
+.en-grid {
+  left: calc(var(--u) * -125);
+  top: calc(var(--u) * -125);
+  width: calc(var(--u) * 1800);
+  height: calc(var(--u) * 1100);
+  mask-image: radial-gradient(80% 80% at 62% 40%, #000 25%, transparent 100%);
+  animation: en-pan 60s linear infinite;
+}
+
+@keyframes en-pan {
+  to {
+    transform: translate(calc(var(--u) * 125), calc(var(--u) * 125));
+  }
+}
+
+.en-grid__minor {
+  fill: none;
+  stroke: rgb(255 190 80 / 0.1);
+  stroke-width: 1;
+}
+
+.en-grid__major {
+  fill: none;
+  stroke: rgb(255 190 80 / 0.24);
+  stroke-width: 1.4;
+}
+
+.en-dial {
+  animation: en-spin 160s linear infinite reverse;
+  --r0: 0deg;
+  --r1: 360deg;
+}
+
+.en-dial__ring {
+  fill: none;
+  stroke: rgb(255 190 80 / 0.28);
+  stroke-width: 1.5;
+}
+
+.en-dial__ring--dash {
+  stroke-dasharray: 3 12;
+}
+
+.en-dial__tick {
+  stroke: rgb(255 190 80 / 0.5);
+  stroke-width: 1.5;
+}
+
+.en-gear {
+  transform: rotate(var(--r0));
+  animation: en-spin var(--spin) linear infinite;
+}
+
+@keyframes en-spin {
+  from {
+    transform: rotate(var(--r0));
+  }
+  to {
+    transform: rotate(var(--r1));
+  }
+}
+
+.en-gear__body {
+  fill: rgb(245 165 36 / 0.16);
+  stroke: rgb(255 196 90 / 0.95);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+
+.en-gear__ring {
+  fill: rgb(20 12 3 / 0.55);
+  stroke: rgb(255 196 90 / 0.6);
+  stroke-width: 2;
+}
+
+.en-gear__ring--thin {
+  fill: none;
+  stroke-width: 1.2;
+  stroke-dasharray: 3 7;
+}
+
+.en-gear__spoke {
+  stroke: rgb(255 196 90 / 0.4);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.en-gear__bolt {
+  fill: rgb(255 210 120 / 0.8);
+}
+
+.en-gear__hub {
+  fill: rgb(245 165 36 / 0.3);
+  stroke: rgb(255 210 120 / 0.9);
+  stroke-width: 2;
+}
+
+.en-bridge,
+.en-circuit {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+.en-draw {
+  fill: none;
+  stroke: rgb(255 200 100 / 0.92);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: en-draw 18s ease-in-out infinite backwards;
+}
+
+.en-draw--thick {
+  stroke-width: 5;
+  stroke: rgb(255 190 80 / 0.95);
+}
+
+.en-draw--dim {
+  stroke-width: 1.6;
+  stroke: rgb(255 226 168 / 0.8);
+}
+
+@keyframes en-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  24% {
+    stroke-dashoffset: 0;
+  }
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  97%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.en-node {
+  fill: #ffe2a8;
+  animation: en-fade 18s ease-in-out infinite backwards;
+}
+
+.en-dimtext {
+  fill: rgb(255 226 168 / 0.95);
+  font-family: var(--font-ui);
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  animation: en-fade 18s ease-in-out infinite backwards;
+  animation-delay: 4s;
+}
+
+@keyframes en-fade {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.en-chip {
+  fill: rgb(245 165 36 / 0.12);
+  stroke: rgb(255 196 90 / 0.8);
+  stroke-width: 2;
+}
+
+.en-chip--inner {
+  fill: none;
+  stroke-opacity: 0.4;
+}
+
+.en-chiptext {
+  fill: rgb(255 226 168 / 0.9);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  letter-spacing: 0.14em;
+}
+
+.en-trace {
+  stroke: rgb(255 196 90 / 0.34);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.en-pulse {
+  stroke: #ffe2a8;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 60 940;
+  stroke-dashoffset: -300;
+  animation: en-pulse 4s linear infinite;
+}
+
+@keyframes en-pulse {
+  from {
+    stroke-dashoffset: 60;
+  }
+  to {
+    stroke-dashoffset: -940;
+  }
+}
+
+.en-pad {
+  fill: rgb(20 12 3);
+  stroke: rgb(255 210 120 / 0.9);
+  stroke-width: 2.4;
+}
+
+/* ============================ FINANCE (green) ============================ */
+.art--finance .art__bg {
+  background:
+    radial-gradient(55% 60% at 66% 40%, rgb(52 211 153 / 0.32), transparent 72%),
+    radial-gradient(42% 50% at 8% 92%, rgb(16 130 95 / 0.4), transparent 72%),
+    linear-gradient(180deg, #063a2c 0%, #052a21 55%, #031a14 100%);
+}
+
+.fi-glyph {
+  color: rgb(70 230 170 / 0.09);
+  font-family: var(--font-display);
+  line-height: 1;
+  animation: fi-glyph 36s ease-in-out infinite alternate;
+}
+
+.fi-glyph--0 {
+  left: 60%;
+  top: 6%;
+}
+
+.fi-glyph--1 {
+  left: 6%;
+  top: 60%;
+  animation-duration: 44s;
+}
+
+.fi-glyph--2 {
+  left: 88%;
+  top: 56%;
+  animation-duration: 30s;
+}
+
+@keyframes fi-glyph {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-6deg);
+  }
+  to {
+    transform: translate3d(calc(var(--u) * 24), calc(var(--u) * -36), 0) rotate(6deg);
+  }
+}
+
+.fi-axes,
+.fi-chart {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fi-grid {
+  stroke: rgb(120 240 190 / 0.14);
+  stroke-width: 1;
+  stroke-dasharray: 3 7;
+}
+
+.fi-grid--v {
+  stroke-dasharray: none;
+  stroke: rgb(120 240 190 / 0.07);
+}
+
+.fi-axis {
+  fill: rgb(160 240 205 / 0.75);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+
+.fi-chart {
+  animation: fi-reveal 17s linear infinite;
+}
+
+@keyframes fi-reveal {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 1;
+  }
+  38% {
+    clip-path: inset(0 0 0 0);
+  }
+  90% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  98%,
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+}
+
+.fi-line {
+  fill: none;
+  stroke: rgb(200 255 230 / 0.85);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+
+.fi-up .fi-body {
+  fill: rgb(52 211 153 / 0.85);
+  stroke: rgb(200 255 230 / 0.9);
+  stroke-width: 1.2;
+}
+
+.fi-up .fi-wick {
+  stroke: rgb(200 255 230 / 0.9);
+  stroke-width: 2;
+}
+
+.fi-up .fi-vol {
+  fill: rgb(52 211 153 / 0.3);
+}
+
+.fi-down .fi-body {
+  fill: rgb(255 107 107 / 0.72);
+  stroke: rgb(255 190 190 / 0.85);
+  stroke-width: 1.2;
+}
+
+.fi-down .fi-wick {
+  stroke: rgb(255 170 170 / 0.85);
+  stroke-width: 2;
+}
+
+.fi-down .fi-vol {
+  fill: rgb(255 107 107 / 0.26);
+}
+
+.fi-last {
+  stroke: rgb(52 211 153 / 0.75);
+  stroke-width: 1.4;
+  stroke-dasharray: 7 7;
+}
+
+.fi-tag {
+  fill: #34d399;
+}
+
+.fi-tagtext {
+  fill: #03150f;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.fi-front {
+  left: 0;
+  top: calc(var(--u) * 150);
+  width: calc(var(--u) * 3);
+  height: calc(var(--u) * 600);
+  background: linear-gradient(to bottom, transparent, rgb(200 255 230 / 0.95), transparent);
+  animation: fi-front 17s linear infinite;
+}
+
+@keyframes fi-front {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  37% {
+    opacity: 1;
+  }
+  38%,
+  100% {
+    transform: translateX(calc(var(--u) * 1600));
+    opacity: 0;
+  }
+}
+
+.fi-bars {
+  left: calc(var(--u) * 700);
+  bottom: calc(var(--u) * 6);
+  width: calc(var(--u) * 560);
+  height: calc(var(--u) * 120);
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--u) * 14);
+}
+
+.fi-bars i {
+  flex: 1;
+  background: linear-gradient(to top, rgb(52 211 153 / 0.08), rgb(52 211 153 / 0.75));
+  border-top: 2px solid rgb(200 255 230 / 0.8);
+  transform-origin: bottom;
+  animation: fi-bar 3.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.27s);
+}
+
+@keyframes fi-bar {
+  from {
+    transform: scaleY(0.5);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.fi-tape {
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 92);
+  height: calc(var(--u) * 42);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-block: 1px solid rgb(120 240 190 / 0.25);
+  background: rgb(2 22 15 / 0.55);
+}
+
+.fi-tape__belt {
+  display: flex;
+  width: max-content;
+  animation: fi-tape 80s linear infinite;
+}
+
+.fi-tape__run {
+  display: flex;
+  flex: none;
+}
+
+.fi-tape__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding-right: 2.6em;
+  color: rgb(215 250 232 / 0.85);
+  font-family: var(--font-ui);
+  font-size: calc(var(--u) * 17);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.fi-tape__item em {
+  font-style: normal;
+  font-size: 0.8em;
+}
+
+.fi-tape__item em[data-dir='+'] {
+  color: #34d399;
+}
+
+.fi-tape__item em[data-dir='-'] {
+  color: #ff6b6b;
+}
+
+.fi-tape__item i {
+  color: rgb(215 250 232 / 0.5);
+  font-style: normal;
+}
+
+@keyframes fi-tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ============================ HARDWARE (blue and cyan) ============================ */
+.art--hardware .art__bg {
+  background:
+    radial-gradient(48% 60% at 38% 50%, rgb(45 115 255 / 0.4), transparent 72%),
+    radial-gradient(40% 50% at 92% 92%, rgb(45 212 191 / 0.22), transparent 72%),
+    radial-gradient(36% 40% at 90% 6%, rgb(245 165 36 / 0.1), transparent 72%),
+    linear-gradient(180deg, #0c1c4a 0%, #08132f 60%, #050a1e 100%);
+}
+
+.hw-board {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+.hw-dot {
+  fill: rgb(143 208 255 / 0.22);
+}
+
+.hw-trace {
+  stroke: rgb(120 185 255 / 0.34);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.hw-pulse {
+  stroke: #d6ecff;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 46 954;
+  stroke-dashoffset: -300;
+  animation: hw-pulse 4s linear infinite;
+}
+
+@keyframes hw-pulse {
+  from {
+    stroke-dashoffset: 46;
+  }
+  to {
+    stroke-dashoffset: -954;
+  }
+}
+
+.hw-pin {
+  fill: #07112d;
+  stroke: rgb(160 214 255 / 0.9);
+  stroke-width: 2.4;
+}
+
+.hw-socket {
+  fill: rgb(10 28 80 / 0.7);
+  stroke: rgb(143 208 255 / 0.35);
+  stroke-width: 2;
+  stroke-dasharray: 6 8;
+}
+
+.hw-chip {
+  fill: rgb(20 60 160 / 0.5);
+  stroke: rgb(170 218 255 / 0.9);
+  stroke-width: 3;
+}
+
+.hw-die {
+  fill: rgb(6 16 50 / 0.85);
+  stroke: rgb(143 208 255 / 0.55);
+  stroke-width: 2;
+}
+
+.hw-core {
+  fill: rgb(77 163 255 / 0.5);
+  stroke: rgb(190 225 255 / 0.7);
+  stroke-width: 1.2;
+  animation: hw-core 3.2s ease-in-out infinite;
+}
+
+@keyframes hw-core {
+  0%,
+  100% {
+    fill: rgb(77 163 255 / 0.22);
+  }
+  50% {
+    fill: rgb(150 215 255 / 0.85);
+  }
+}
+
+.hw-label {
+  fill: rgb(190 225 255 / 0.85);
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+}
+
+.hw-ring {
+  border: 2px solid rgb(143 208 255 / 0.55);
+  border-radius: 50%;
+  animation: hw-ring 6s ease-out infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes hw-ring {
+  from {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}

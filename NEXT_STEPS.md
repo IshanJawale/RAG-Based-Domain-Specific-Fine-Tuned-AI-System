@@ -38,7 +38,19 @@ limits get in the way, upload from the PC.
   merge it.
 - The UI PR is based on PR #1's branch, `fix/finetune-pipeline`, so it shows only the UI changes. Merge PR #1 first.
 
-## 4. Later (details in TODO.md)
+## 4. Finance corpus downloader (paused)
+
+The user chose Finance (Indian tax and compliance) as the next domain. The downloader in `scripts/finance_download/` is
+written but has never been run, and nothing has been downloaded yet. The full record and the steps ahead are in
+[scripts/finance_download/HANDOFF.md](scripts/finance_download/HANDOFF.md):
+
+- test each source on a sample;
+- start the detached run, tracked in `data/finance_raw/PROGRESS.md`;
+- fill the gaps from blocked sites: incometaxindia.gov.in and mca.gov.in return Akamai 403s, and GST Council
+  publishes AAR summaries only;
+- turn the downloads into a RAG index.
+
+## 5. Later (details in TODO.md)
 
 - Build the 8B v2 GGUF on the HPC with `to_finetune/build_gguf_hpc.sh` (`SIZE=8b`, about 96 GB of memory).
 - Re-run the Gemini comparison and the RAG notebook with the new models; update the old numbers in Confai and

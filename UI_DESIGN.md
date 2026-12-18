@@ -5,20 +5,52 @@ dark cinematic surfaces, huge condensed display type, scroll-driven pinned scene
 transitions and a glowing blue call to action. We do **not** copy its logo, characters, artwork, copy or assets; SEVA has
 no character art, so its "footage" is its own material: statute text, real benchmark numbers and the live product.
 
-## What the reference does (observed)
+## What the reference does (observed), and where SEVA differs
 
-| Scene | What happens | SEVA equivalent |
+| Scene | What the reference does | SEVA landing page |
 |---|---|---|
-| Hero | Full-bleed blue-lit artwork; a thin transparent top nav (logo, links, icons); a small letter-spaced label above a huge condensed date; one glowing light-blue button and a grid of platform buttons. | Hero over a slowly drifting wall of real Act and section titles, tinted blue. Small spaced label, huge condensed headline, glowing **Open the legal assistant** button, a grid of model chips (4B Legal, 8B Legal, HPC, Gemini) in place of the platform buttons. |
-| Wordmark | Pinned black screen; a giant **outlined** wordmark is lit by a soft spotlight that moves as you scroll; then a solid white date and a row of platform logos fade in over it. | Giant outlined **SEVA** lit by a spotlight that follows scroll (and the cursor); then **5,680,000** passages counts up, with "Acts · Supreme Court · High Courts" under it. |
-| Character scenes | Full-bleed video; a big bold two-line headline with a short paragraph; the character's name bottom-right with a thin vertical accent bar in front of it. | One scene per domain. **Legal** (available): a live, auto-playing demo of a question being typed and the answer streaming with citation cards; headline like "Bail? Notice? Ask first."; label `▍LEGAL`. Medicine, Engineering, Finance: darker scenes labelled "Coming soon". |
-| Viewfinder gallery | Pinned; vertical scroll moves a row of framed images sideways; a HUD frames it: blinking red REC dot and running timecode top-left, a label top-right, a ruler with tick marks and a moving counter along the bottom. | "How an answer is made": cards for Question → Router → Retrieval (LanceDB) → Rerank (cross-encoder) → Fine-tuned Qwen3-VL → Word draft, moved sideways by scroll. HUD: REC dot + timecode, top-right label "PIPELINE", bottom ruler whose counter counts passages considered (e.g. 5.68M → 50 → 5). |
-| Location panel | Wide image on the left, big headline + paragraph on the right, everything fades to black between scenes. | "Runs on this computer": a panel with VRAM 5.96 GB, ~91 tokens/s, 0.7% of weights fine-tuned; fade-to-black transitions between all scenes. |
-| Milestones | A long progress track with tick marks, big blue numbers above, reward cards below, a CTA under it. | **Benchmarks** track: Base 4B 21.7 → old adapter 28.0 → v2 4B **58.4** ROUGE-L, with citation F1 55.8 → **81.1** on 521 clean test questions; cards for each model. |
-| Footer | News list, partner links, legal, platform icons; floating "Feedback" pill bottom-right. | Phone access (QR + Wi-Fi link), stack line, GitHub link; floating pill bottom-right: **Ask SEVA** (opens the app). |
+| Hero | Full-bleed blue-lit artwork, thin transparent nav, small letter-spaced label, huge condensed date, one glowing button, platform buttons. | **Platform hero**: "EXPERT AI, ON YOUR OWN MACHINE." with a row of four domain buttons (Law, Medicine, Engineering, Finance; Law is Live, the rest Coming soon). The domain cycles by itself every 4.8 s while the hero is on screen (clicking one stops the cycling) and the full-bleed background cross-fades between the four domain artworks in step. A wall of real provision and standard titles from all four domains drifts over the art. Primary **Open the legal assistant**, secondary **See the domains**, then the model chips. |
+| Wordmark | Pinned black screen, outlined wordmark lit by a moving spotlight. | Pinned (80% of a screen) outlined **SEVA**, spotlight follows scroll and cursor, then **5,680,000** passages counts up, labelled "Domain 01, passages in the Legal library". Background is a wash of the four domain colours, not black. |
+| Domain scenes | One scene per character: full-bleed video, bold headline, name bottom-right with an accent bar. | **Four equal domain scenes**, each a full-bleed animated artwork in the domain colour, a `Domain 0N` kicker with a status pill, the name, a blurb, "what it does" tags, a sources line and the `▍NAME` label bottom-right. **Legal** (01, Live now, unpinned) also has the scripted live demo and the CTA. **Medicine, Engineering, Finance** (02 to 04, Coming soon) share one pinned screen (130% of a screen) where each panel is fully hidden (opacity 0 and visibility hidden) outside its own window: text goes out, then the artwork cross-fades, then the next text comes in, so two labels are never visible together. Text and demo fade out as a scene leaves, so nothing from a scene slides under the nav. |
+| Viewfinder gallery | Pinned, vertical scroll moves framed images sideways, REC HUD and ruler. | "How an answer is made": the shared pipeline (question, router, retrieval, rerank, fine-tuned model, documents) with Legal examples, labelled "shown with the Legal domain". REC HUD, PIPELINE label, ruler counting passages considered (5.68M, 50, 5). The pin is capped at 1.35 screens (the track moves faster than the scroll). |
+| Location panel | Wide image plus headline. | "Runs on this computer": readout frame (labelled as Legal models) over a hardware artwork (a GPU die with current flowing in along traces), copy about every domain running locally. |
+| Milestones | Track with ticks, numbers, cards. | **Benchmarks**, labelled "Legal domain": 521 clean test questions, ROUGE-L and citation F1 per model. |
+| Footer | News, partners, legal, Feedback pill. | Platform blurb, stack, GitHub, phone access (QR) when enabled, floating **Ask SEVA** pill. |
 
-Behaviour details seen: the top nav collapses to a single hamburger icon after the hero; section-to-section transitions
-fade through black; the REC dot blinks; buttons glow on hover; scenes are 100vh and pinned while their content animates.
+### Artworks (drawn in code, no files)
+
+SVG, CSS and a little canvas, so they work offline, have no licence strings and pass the strict CSP. One `DomainArt`
+component per domain in `app/frontend/src/landing/art/`, on a 16:9 stage that covers its parent (container query
+units), with a shift on portrait screens so the focus stays in view.
+
+- **Legal** (`#4DA3FF`): a lit court colonnade and pediment in perspective with swaying light rays and a slow dolly, a
+  balancing scales-of-justice line drawing, drifting pages and statute text in two depths, dust.
+- **Medicine** (`#2DD4BF`, pulse `#FF5D6C`): a rotating DNA double helix of glowing dots (canvas), an ECG trace with a
+  sweeping bright head, red and white cells and molecules floating at several depths, a honeycomb sheet.
+- **Engineering** (`#F5A524`): a blueprint grid, four meshed involute gears (tooth phase computed so they interleave),
+  a truss bridge and dimension lines that draw themselves, a circuit with pulses of current, a rotating dial, sparks.
+- **Finance** (`#34D399`): candlestick and moving-average charts that draw left to right with a scan line, rising bars,
+  a ticker tape, large faint rupee signs, drifting particles.
+- **Hardware** (blue): the "runs on this computer" backdrop.
+
+Rules: animate only `transform` and `opacity` where possible (each moving layer is its own element), pause every
+animation while the artwork is offscreen (`data-run`, IntersectionObserver; hidden hero layers too), draw one still
+frame under `prefers-reduced-motion` (animations are removed, so the base style is the still), text over art always sits
+on a scrim (the darkest `--bg` of the domain at 60 to 90%) so contrast stays at 4.5:1 or better.
+
+### Where this improves on the reference
+
+The reference has about 56,000 px of very long pinned scenes, whole screens of near-black between scenes, a nav that
+collapses to a lone hamburger, small low-contrast text over imagery, scroll-jacking that ignores keyboard users and a
+heavy loading screen. Here: the whole page is about 11 screens on a laptop (every pin is at most 1.5 screens), every
+scene has its own colour and artwork (no flat black; a dip toward dark happens only briefly while a scene leaves), the
+nav is always a compact bar with section links, a scroll-progress line and the current section underlined (on phones the
+links move into the menu, but the progress line and the Open link stay), body text is 15.5 px and up on a scrim, scroll
+is native (keyboard, Page Down and Tab work; nav links are real `#hash` anchors that land on each scene's start and
+move focus there; loading `/#how` scrolls there), there is no loading screen and offscreen animations do not run.
+
+Behaviour details: the nav is transparent over the hero and a blurred dark bar after it, above every scene (z-index 80);
+the REC dot blinks; buttons glow on hover.
 
 ## Tokens
 

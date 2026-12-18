@@ -5,7 +5,7 @@ const TOTAL = 5_680_000;
 const FACTS: [string, string][] = [
   ['128K', 'statutory sections'],
   ['5.5M', 'judgment chunks'],
-  ['36.7K', 'Q&A pairs to train on'],
+  ['36.7K', 'Legal Q&A pairs to train on'],
 ];
 
 /** Pinned black screen: an outlined SEVA lit by a spotlight that follows the scroll and the cursor. */
@@ -48,7 +48,7 @@ export function Wordmark() {
         id: 'wordmark',
         trigger: root,
         start: 'top top',
-        end: '+=190%',
+        end: '+=80%',
         pin: true,
         scrub: 0.5,
         onUpdate: (self) => {
@@ -94,7 +94,7 @@ export function Wordmark() {
           <span className="outline-word wm__outline wm__outline--lit">SEVA</span>
         </div>
         <div className="wm__reveal">
-          <p className="hud-label">Passages in the law library</p>
+          <p className="hud-label">Domain 01 &middot; passages in the Legal library</p>
           <p id="wm-count" className="display wm__count tnum">
             <span ref={countRef}>{TOTAL.toLocaleString('en-US')}</span>
           </p>

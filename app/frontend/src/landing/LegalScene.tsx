@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { usePrefersReducedMotion } from '../lib/hooks';
 import { timecode } from '../lib/format';
-import { DEMO } from './data';
+import { Backdrop } from './Backdrop';
+import { DEMO, DOMAIN_BY_ID } from './data';
 import { gsap, ScrollTrigger, useScene } from './scene';
 
 const TYPE_MS = 34;
@@ -118,6 +119,7 @@ export function DemoWindow({ active }: { active: boolean }) {
 export function LegalScene() {
   const [inView, setInView] = useState(false);
   const demoRef = useRef<HTMLDivElement>(null);
+  const info = DOMAIN_BY_ID.legal;
 
   useEffect(() => {
     const el = demoRef.current;
@@ -137,36 +139,53 @@ export function LegalScene() {
       duration: 0.9,
       stagger: 0.1,
       ease: 'power3.out',
-      scrollTrigger: { trigger: root, start: 'top 65%' },
+      scrollTrigger: { trigger: root, start: 'top 65%', once: true },
+    });
+    // the scene's text and demo fade out as the scene leaves, so nothing from it reaches the nav
+    gsap.to('.legal__copy, .legal__demo', {
+      opacity: 0,
+      ease: 'none',
+      scrollTrigger: { trigger: root, start: 'bottom 72%', end: 'bottom 34%', scrub: true },
     });
     gsap.from('.demo', {
       opacity: 0,
       y: 60,
       duration: 1.1,
       ease: 'power3.out',
-      scrollTrigger: { trigger: root, start: 'top 60%' },
+      scrollTrigger: { trigger: root, start: 'top 60%', once: true },
     });
   });
 
   return (
-    <section ref={ref} id="legal" className="scene legal" aria-labelledby="legal-title">
+    <section
+      ref={ref}
+      id="legal"
+      className="scene legal dscene"
+      data-domain="legal"
+      aria-labelledby="legal-title"
+    >
+      <Backdrop domain="legal" />
       <div className="legal__copy">
-        <p className="hud-label legal__kicker">Domain 01 &middot; Available now</p>
+        <p className="hud-label dscene__kicker">
+          <span className="tnum">Domain 01</span>
+          <span className="dscene__status">
+            <span className="dot dot--ok" aria-hidden="true" /> Live now
+          </span>
+        </p>
         <h2 id="legal-title" className="display legal__title">
           Bail? Notice?
           <br />
           Ask first.
         </h2>
-        <p className="legal__text">
-          Ask in plain words. SEVA searches the Acts and judgments, reranks what it finds, and
-          writes the answer with the sources beside it. Ask for a notice, a bail application or a
-          plaint and it hands you a Word file with every missing detail marked.
-        </p>
+        <p className="legal__text">{info.blurb}</p>
         <ul className="legal__tags" aria-label="Capabilities">
-          <li>Bare acts</li>
-          <li>Case law</li>
-          <li>Document drafting</li>
+          {info.does.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
         </ul>
+        <p className="dscene__src">
+          <b>Sources</b> {info.sources}
+        </p>
         <Link to="/legal" className="cta">
           Open the legal assistant <ArrowRight size={20} aria-hidden="true" />
         </Link>

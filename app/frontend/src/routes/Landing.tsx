@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { usePhone } from '../api/queries';
 import '../styles/app.css';
+import '../styles/art.css';
 import '../styles/landing.css';
 import { Benchmarks } from '../landing/Benchmarks';
 import { Domains } from '../landing/Domains';
@@ -9,7 +10,7 @@ import { Hero } from '../landing/Hero';
 import { LegalScene } from '../landing/LegalScene';
 import { LocalPanel } from '../landing/LocalPanel';
 import { Nav } from '../landing/Nav';
-import { ScrollTrigger } from '../landing/scene';
+import { goToScene, ScrollTrigger } from '../landing/scene';
 import { Viewfinder } from '../landing/Viewfinder';
 import { Wordmark } from '../landing/Wordmark';
 
@@ -22,7 +23,11 @@ export default function Landing() {
     // pinned scenes measure the page: measure again once the display font is in
     let alive = true;
     void document.fonts.ready.then(() => {
-      if (alive) ScrollTrigger.refresh();
+      if (!alive) return;
+      ScrollTrigger.refresh();
+      // /#how and friends: land on the scene's start once the pinned scenes have measured the page
+      const id = window.location.hash.slice(1);
+      if (id && document.getElementById(id)) goToScene(id, 'auto');
     });
     return () => {
       alive = false;
@@ -40,15 +45,17 @@ export default function Landing() {
 
   return (
     <div className="landing">
-      <a className="skip" href="#legal">
-        Skip to the legal assistant
+      <a className="skip" href="#domains">
+        Skip to the domains
       </a>
       <Nav hasPhone={hasPhone} />
       <main>
         <Hero />
         <Wordmark />
-        <LegalScene />
-        <Domains />
+        <div id="domains" className="domains">
+          <LegalScene />
+          <Domains />
+        </div>
         <Viewfinder />
         <LocalPanel />
         <Benchmarks />

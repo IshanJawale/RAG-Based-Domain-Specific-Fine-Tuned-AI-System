@@ -193,27 +193,179 @@ export const DEMO = {
   ],
 };
 
-export const DOMAINS = [
+export type DomainId = 'legal' | 'medicine' | 'engineering' | 'finance';
+
+export interface DomainInfo {
+  id: DomainId;
+  /** "01" .. "04" */
+  num: string;
+  name: string;
+  /** the word the hero headline cycles through */
+  word: string;
+  status: 'live' | 'soon';
+  blurb: string;
+  does: string[];
+  sources: string;
+}
+
+/** The four domains, in the same shape: Legal is live, the others are the roadmap. */
+export const DOMAINS: DomainInfo[] = [
+  {
+    id: 'legal',
+    num: '01',
+    name: 'Legal',
+    word: 'Law',
+    status: 'live',
+    blurb:
+      'Ask in plain words. SEVA searches the Acts and judgments, reranks what it finds, and writes the answer with the sources beside it. Ask for a notice, a bail application or a plaint and it hands you a Word file with every missing detail marked.',
+    does: ['Bare acts', 'Case law', 'Document drafting'],
+    sources: 'Central Acts, Supreme Court and High Court judgments',
+  },
   {
     id: 'medicine',
+    num: '02',
     name: 'Medicine',
+    word: 'Medicine',
+    status: 'soon',
     blurb:
-      'Clinical guidelines, drug references and literature search with cited, privacy-preserving answers.',
-    tags: ['Guidelines', 'Pharmacology'],
+      'Clinical guidelines, drug references and literature search, answered with the passage each statement came from, on a machine that never sends a patient detail anywhere.',
+    does: ['Guidelines', 'Drug references', 'Literature search'],
+    sources: 'Treatment guidelines, national formularies, open-access journals',
   },
   {
     id: 'engineering',
+    num: '03',
     name: 'Engineering',
-    blurb: 'Standards, specifications and design-code lookup with deterministic calculators.',
-    tags: ['Standards', 'Calculations'],
+    word: 'Engineering',
+    status: 'soon',
+    blurb:
+      'Standards and design codes looked up by clause, with deterministic calculators doing the arithmetic so the numbers are never guessed by the model.',
+    does: ['Code clauses', 'Design checks', 'Calculators'],
+    sources: 'BIS standards, IRC and NBC publications, manufacturer datasheets',
   },
   {
     id: 'finance',
+    num: '04',
     name: 'Finance',
-    blurb: 'Regulatory filings, circulars and compliance research across financial regulations.',
-    tags: ['Regulation', 'Compliance'],
+    word: 'Finance',
+    status: 'soon',
+    blurb:
+      'Regulations, circulars and filings researched across regulators, with every figure in an answer traced back to the document that states it.',
+    does: ['Regulation', 'Compliance', 'Filings'],
+    sources: 'RBI and SEBI circulars, company filings, tax and GST notifications',
   },
 ];
+
+export const DOMAIN_BY_ID = Object.fromEntries(DOMAINS.map((d) => [d.id, d])) as Record<
+  DomainId,
+  DomainInfo
+>;
+
+const MEDICINE_TERMS = [
+  'ICD-10 E11, Type 2 diabetes mellitus',
+  'ICD-10 I21, Acute myocardial infarction',
+  'ICD-10 J18, Pneumonia, organism unspecified',
+  'Metformin 500 mg, twice daily with meals',
+  'Atorvastatin 20 mg at night',
+  'WHO Model List of Essential Medicines',
+  'National List of Essential Medicines, 2022',
+  'Surviving Sepsis Campaign, hour-1 bundle',
+  'Standard Treatment Workflows, ICMR',
+  'Warfarin and INR monitoring',
+  'Drugs and Cosmetics Act, 1940',
+  'Clinical Establishments Act, 2010',
+  'HbA1c below 7 percent in most adults',
+  'Glasgow Coma Scale, 3 to 15',
+  'Apgar score at one and five minutes',
+  'Paracetamol: no more than 4 g in 24 hours',
+  'ACE inhibitors and hyperkalaemia',
+  'Beta-lactam allergy and cross-reactivity',
+  'National TB Elimination Programme',
+  'Dengue: warning signs and fluid management',
+  'Anaemia in pregnancy: iron and folic acid',
+  'Malaria: artemisinin combination therapy',
+  'Chest pain: ECG within 10 minutes',
+  'Insulin: onset, peak and duration',
+  'Pharmacovigilance Programme of India',
+  'Mental Healthcare Act, 2017',
+];
+
+const ENGINEERING_TERMS = [
+  'IS 456:2000, Plain and Reinforced Concrete',
+  'IS 800:2007, General Construction in Steel',
+  'IS 1893 (Part 1):2016, Earthquake Resistant Design',
+  'IS 875 (Part 3), Wind Loads on Buildings',
+  'IRC:6, Loads and Load Combinations for Bridges',
+  'National Building Code of India, 2016',
+  'IS 1786, High Strength Deformed Steel Bars',
+  'IS 10262:2019, Concrete Mix Proportioning',
+  'IS 2062, Hot Rolled Steel for General Structures',
+  'IS 13920, Ductile Detailing of Reinforced Concrete',
+  'IS 3370, Concrete Structures for Liquids',
+  'ASME B31.3, Process Piping',
+  'ISO 9001:2015, Quality Management Systems',
+  'IEC 60364, Low-voltage Electrical Installations',
+  'IS 732, Electrical Wiring Installations',
+  'Beam deflection: span over 250',
+  'Euler buckling load of a pin-ended column',
+  'Reynolds number and pipe friction',
+  'IS 4326, Earthquake Resistant Buildings',
+  'IS 6403, Bearing Capacity of Shallow Foundations',
+  'IS 2911, Design of Pile Foundations',
+  'Factories Act, 1948: safety provisions',
+  'Energy Conservation Building Code, 2017',
+  'Factor of safety against overturning',
+];
+
+const FINANCE_TERMS = [
+  'SEBI (LODR) Regulations, 2015',
+  'SEBI (Prohibition of Insider Trading) Regulations, 2015',
+  'RBI Master Direction on KYC',
+  'Ind AS 115, Revenue from Contracts with Customers',
+  'Ind AS 116, Leases',
+  'Prevention of Money Laundering Act, 2002',
+  'Foreign Exchange Management Act, 1999',
+  'Basel III Capital Regulations, RBI',
+  'Section 134, Companies Act, 2013',
+  'Banking Regulation Act, 1949',
+  'Section 80C, Income-tax Act, 1961',
+  'Section 194A, Income-tax Act, 1961',
+  'GST: conditions for input tax credit',
+  'Insolvency and Bankruptcy Code, 2016',
+  'SEBI (Mutual Funds) Regulations, 1996',
+  'Securities Contracts (Regulation) Act, 1956',
+  'RBI Fair Practices Code for Lenders',
+  'Payment and Settlement Systems Act, 2007',
+  'Reserve Bank of India Act, 1934',
+  'SARFAESI Act, 2002',
+  'Net present value and internal rate of return',
+  'Debt service coverage ratio',
+  'Weighted average cost of capital',
+  'Ind AS 109, Financial Instruments',
+  'Digital Personal Data Protection Act, 2023',
+];
+
+export interface WallItem {
+  text: string;
+  d: DomainId;
+}
+
+/** The hero's wall of text: real provision and standard titles from all four domains, interleaved. */
+export const WALL: WallItem[] = (() => {
+  const others: WallItem[][] = [
+    MEDICINE_TERMS.map((text) => ({ text, d: 'medicine' as const })),
+    ENGINEERING_TERMS.map((text) => ({ text, d: 'engineering' as const })),
+    FINANCE_TERMS.map((text) => ({ text, d: 'finance' as const })),
+  ];
+  const legal = STATUTES.slice(0, 78).map((text) => ({ text, d: 'legal' as const }));
+  const out: WallItem[] = [];
+  const max = Math.max(legal.length, ...others.map((o) => o.length));
+  for (let i = 0; i < max; i++) {
+    for (const o of others) if (o[i]) out.push(o[i] as WallItem);
+    for (const l of [legal[i * 3], legal[i * 3 + 1], legal[i * 3 + 2]]) if (l) out.push(l);
+  }
+  return out;
+})();
 
 export interface Benchmark {
   id: string;
